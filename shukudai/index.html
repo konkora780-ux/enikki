@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冬休みのしゅくだい</title>
+<meta name="claude:search" content="冬休みの宿題や課題を先生が出し、生徒がスマホやタブレットから写真とひとことで提出するアプリのお試し版です。先生は課題ごとの二次元コード（QRコード）を表示して配り、提出状況を一覧で確かめ、スタンプでコメントを返せます。大きなボタンとひらがな表示で、学校の課題提出箱のように使えます。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1a2e);--card:light-dark(#fff,#18253d);--ink:light-dark(#14213a,#eef3fb);--sub:light-dark(#566480,#a9b6cc);--line:light-dark(#d7dfeb,#2b3b58);--main:#1f5fbf;--main-ink:#fff;--acc:#e8563f;--ok:#178a52;--okbg:light-dark(#e3f5ea,#173826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;overflow-x:clip}
+header{background:var(--main);color:var(--main-ink);padding:18px 16px 22px;position:relative;overflow:hidden}
+header .in,main{max-width:900px;margin:0 auto}
+header h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.1;font-weight:900}
+header p{margin:6px 0 0;opacity:.9}
+header svg.snow{position:absolute;right:-10px;top:-10px;width:170px;opacity:.25}
+main{padding:18px 16px 60px}
+h2{font-size:22px;margin:22px 0 10px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--main);color:#fff}
+button.ghost{background:transparent;color:var(--main);border:2px solid var(--main)}
+button.big{font-size:22px;min-height:64px;width:100%}
+button.acc{background:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5}
+input,select,textarea{font:inherit;font-size:17px;width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.name{background:var(--card);color:var(--ink);border:3px solid var(--line);font-size:22px;min-height:80px;line-height:1.2}
+.name small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;color:#fff}
+.task{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--line);padding:14px}
+.task .ic{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:900}
+.task b{display:block;font-size:20px;line-height:1.3}
+.done{color:var(--ok);background:var(--okbg);border-radius:99px;padding:4px 12px;font-weight:900;white-space:nowrap}
+.yet{color:var(--acc);font-weight:900;white-space:nowrap}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:0 auto}
+.pad button{font-size:30px;min-height:70px;background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.dots{display:flex;justify-content:center;gap:14px;margin:16px 0}
+.dots i{width:24px;height:24px;border-radius:50%;border:3px solid var(--main)}
+.dots i.on{background:var(--main)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{position:relative}
+.thumbs img{width:110px;height:110px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.thumbs button{position:absolute;top:-8px;right:-8px;min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--acc)}
+.cam{display:grid;place-items:center;gap:6px;border:3px dashed var(--main);border-radius:18px;padding:22px;color:var(--main);font-weight:900;font-size:22px;cursor:pointer;text-align:center;background:var(--card)}
+.cam input{display:none}
+.msg{padding:12px 16px;border-radius:12px;background:#fde2dc;color:#8a1f0f;font-weight:700;margin:10px 0}
+.fb{background:#fff7d6;color:#5a4300;border-radius:14px;padding:12px 16px;font-weight:700;margin-top:10px}
+.party{text-align:center;padding:30px 10px}
+.party svg{width:160px}
+.party h2{font-size:34px;color:var(--ok)}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:3px solid var(--line);margin-top:8px}
+.tabs button{background:transparent;color:var(--sub);border-radius:12px 12px 0 0;white-space:nowrap}
+.tabs button.on{background:var(--main);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+th{background:var(--bg);position:sticky;top:0}
+td.nm{text-align:left;font-weight:700;white-space:nowrap}
+td button{min-height:40px;padding:6px 10px;font-size:15px}
+.scroll{overflow-x:auto}
+.qr{display:grid;place-items:center;background:#fff;padding:16px;border-radius:12px;margin:10px auto;width:max-content}
+.note{font-size:14px;color:var(--sub)}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.stamps{display:flex;gap:8px;flex-wrap:wrap}
+.stamps button{background:#fff7d6;color:#5a4300;border:2px solid #e9c94b}
+.hide{display:none}
+@media print{header,.noprint{display:none}}
+@media(prefers-reduced-motion:no-preference){.party svg{animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.1)}100%{transform:scale(1)}}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<svg class="snow" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M50 5v90M11 27l78 46M11 73l78-46M50 5l-10 10M50 5l10 10M50 95l-10-10M50 95l10-10"/></svg>
+<h1 id="ttl">冬休みのしゅくだい</h1>
+<p id="subttl">しゃしんで かんたん ていしゅつ</p>
+</div></header>
+<main id="app"><p>よみこみちゅう…</p></main>
+<div id="modal"></div>
+<script src="qrcode.js"></script>
+<script>
+{
+/* Supabase の接続先（公開用キー：データは hw_ 関数を通してしか読めません） */
+const SB_URL = 'https://glxszbwsvembyygocekp.supabase.co';
+const SB_KEY = 'sb_publishable_9grsvrOlzxrzJqsKvqF1ow_u8SFQsII';
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = {'国語':'#d23c3c','算数':'#1f6fd6','数学':'#1f6fd6','生活':'#2f9e5a','理科':'#2f9e5a','社会':'#a06a1f','音楽':'#c2408f','図工':'#e07b14','美術':'#e07b14','体育':'#0d9488','英語':'#6d4bd1','自立活動':'#5b6b8a','作業学習':'#7a5a2f','生活単元学習':'#2f9e5a'};
+const SUBJECTS = Object.keys(COLORS).concat(['その他']);
+const color = s => COLORS[s] || '#5b6b8a';
+const jd = s => { if(!s) return ''; const [y,m,d] = s.slice(0,10).split('-').map(Number); return m+'がつ'+d+'にち'; };
+const Q = new URLSearchParams(location.search);
+const BASE = location.origin + location.pathname;
+const store = { get(k){ try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }, del(k){ try{localStorage.removeItem(k);}catch(e){} } };
+
+/* hw_ 関数を呼ぶ（引数名は p_ を付けて送る） */
+async function rpc(fn, args){
+  const body = {}; for (const k in args) body['p_'+k] = args[k];
+  let r;
+  try { r = await fetch(SB_URL+'/rest/v1/rpc/hw_'+fn, {method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error('つながりませんでした。ネットを たしかめてね'); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch(e){}
+  if (!r.ok) throw new Error((j && j.message) || 'エラーが おきました（'+r.status+'）');
+  return j;
+}
+const errText = e => String((e && e.message) || e);
+
+/* ====================== 生徒画面 ====================== */
+let S = { me:null, pin:'', tasks:[], subs:[], files:[] };
+let wantTask = Q.get('task') || '';
+
+async function studentStart(){
+  const pin = store.get('hw-pin');
+  if (pin) { try { await loadHome(pin); return; } catch(e){ store.del('hw-pin'); } }
+  pinPad();
+}
+
+function pinPad(){
+  let pin = '';
+  const draw = (err) => {
+    app.innerHTML = '<h2 style="text-align:center">こんにちは！</h2><p style="text-align:center;font-size:20px;font-weight:700">あいことば（4けた）を おしてね</p><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<pin.length?'on':'')+'"></i>').join('')+'</div>'+(err?'<div class="msg" style="text-align:center">'+esc(err)+'</div>':'')+'<div class="pad">'+[1,2,3,4,5,6,7,8,9,'けす',0,''].map(k=>k===''?'<span></span>':'<button data-k="'+k+'"'+(typeof k==='string'?' style="font-size:18px"':'')+'>'+k+'</button>').join('')+'</div>';
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{
+      const k=b.dataset.k;
+      if(k==='けす'){ pin=pin.slice(0,-1); return draw(); }
+      if(pin.length<4) pin+=k;
+      draw();
+      if(pin.length===4){ app.querySelectorAll('.pad button').forEach(x=>x.disabled=true); try{ await loadHome(pin); store.set('hw-pin',pin); }catch(e){ pin=''; draw(errText(e)); } }
+    });
+  };
+  draw();
+}
+
+async function loadHome(pin){
+  const r = await rpc('student_home',{pin});
+  S.me=r.me; S.pin=pin; S.tasks=r.tasks; S.subs=r.subs;
+  if (wantTask && S.tasks.some(t=>t.id===wantTask)) { const t=wantTask; wantTask=''; return openTask(t); }
+  home();
+}
+
+function home(){
+  const done = id => S.subs.filter(x=>x.taskId===id);
+  const n = S.tasks.filter(t=>done(t.id).length).length;
+  app.innerHTML = '<div class="row"><h2 class="sp" style="margin:6px 0">'+esc(S.me.yomi||S.me.name)+' さんの しゅくだい</h2><button class="ghost" id="out">おわる</button></div>'
+    +'<p style="font-size:20px;font-weight:700">'+S.tasks.length+'こ のうち <span style="color:var(--ok);font-size:28px">'+n+'こ</span> だしたよ</p>'
+    + (S.tasks.length ? S.tasks.map(t=>{const d=done(t.id); const fb=[...d].reverse().find(x=>x.feedback); return '<button class="task card" data-t="'+esc(t.id)+'"><span class="ic" style="background:'+color(t.subject)+'">'+esc((t.subject||'?').slice(0,1))+'</span><span class="sp"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject||'')+'</span><b>'+esc(t.title)+'</b>'+(t.due?'<span class="note">しめきり '+esc(jd(t.due))+'</span>':'')+(fb?'<span class="fb" style="display:block;margin-top:6px;padding:4px 10px">先生から：'+esc(fb.feedback)+'</span>':'')+'</span>'+(d.length?'<span class="done">✓ だした</span>':'<span class="yet">まだ</span>')+'</button>';}).join('') : '<div class="card">いまは しゅくだいが ありません。</div>');
+  $('#out').onclick=()=>{ store.del('hw-pin'); S={me:null,pin:'',tasks:[],subs:[],files:[]}; pinPad(); };
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openTask(b.dataset.t));
+}
+
+function openTask(id){
+  const t = S.tasks.find(x=>x.id===id); S.files=[];
+  const mine = S.subs.filter(x=>x.taskId===id);
+  app.innerHTML = '<p><button class="ghost" id="bk">← しゅくだいの いちらん</button></p>'
+    +'<div class="card" style="border-color:'+color(t.subject)+'"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject||'')+'</span><h2 style="margin:6px 0;font-size:26px">'+esc(t.title)+'</h2><p style="white-space:pre-wrap;font-size:19px">'+esc(t.body)+'</p>'+(t.due?'<p class="note">しめきり：'+esc(jd(t.due))+'</p>':'')+'</div>'
+    +(mine.length?'<div class="card" style="background:var(--okbg)"><b style="color:var(--ok)">✓ '+mine.length+'かい だしました</b>'+mine.map(m=>'<div class="note">'+esc(m.at)+'　しゃしん '+m.files.length+'まい'+(m.comment?'「'+esc(m.comment)+'」':'')+'</div>'+(m.feedback?'<div class="fb">先生から：'+esc(m.feedback)+'</div>':'')).join('')+'<p class="note">もういちど だすことも できます。</p></div>':'')
+    +'<h2>① しゃしんを とる</h2><label class="cam"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>しゃしんを とる・えらぶ<input type="file" id="file" accept="image/*" multiple></label><div class="thumbs" id="thumbs"></div>'
+    +'<h2>② ひとこと（なくても いいよ）</h2><textarea id="cmt" rows="3" placeholder="がんばったこと、わからなかったこと など"></textarea>'
+    +'<div id="err"></div><p><button class="big acc" id="send">③ ていしゅつする</button></p>';
+  $('#bk').onclick=home;
+  $('#file').onchange=async e=>{ for(const f of e.target.files){ if(S.files.length>=10) break; S.files.push(await prep(f)); } e.target.value=''; thumbs(); };
+  $('#send').onclick=()=>send(t);
+}
+
+function thumbs(){
+  $('#thumbs').innerHTML = S.files.map((f,i)=>'<div><img src="data:'+f.type+';base64,'+f.data+'" alt="しゃしん'+(i+1)+'"><button data-x="'+i+'" aria-label="けす">×</button></div>').join('');
+  app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ S.files.splice(+b.dataset.x,1); thumbs(); });
+}
+
+/* 写真は長い辺 1600px の JPEG に縮めて送る（通信量と待ち時間を減らすため） */
+function prep(file){
+  return new Promise(ok=>{
+    const rd = new FileReader();
+    rd.onload=()=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); ok({name:file.name.replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]}); }; img.onerror=()=>ok({name:file.name,type:file.type||'image/jpeg',data:rd.result.split(',')[1]}); img.src=rd.result; };
+    rd.readAsDataURL(file);
+  });
+}
+
+async function send(t){
+  const cmt = $('#cmt').value.trim();
+  if (!S.files.length && !cmt) { $('#err').innerHTML='<div class="msg">しゃしんか ひとことを いれてね</div>'; return; }
+  const b=$('#send'); b.disabled=true;
+  try {
+    b.textContent='おくっています…';
+    const sub = await rpc('submit',{pin:S.pin, task:t.id, comment:cmt});
+    for (let i=0;i<S.files.length;i++){ b.textContent='しゃしんを おくっています（'+(i+1)+'/'+S.files.length+'）'; const f=S.files[i]; await rpc('add_photo',{pin:S.pin, sub, name:f.name, type:f.type, data:f.data}); }
+    const r = await rpc('student_home',{pin:S.pin}); S.tasks=r.tasks; S.subs=r.subs;
+    app.innerHTML='<div class="party"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#178a52"/><path d="M28 52l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>ていしゅつ できたよ！</h2><p style="font-size:20px">「'+esc(t.title)+'」を だしました。<br>よく がんばったね。</p><p><button class="big" id="hm">しゅくだいの いちらんへ</button></p></div>';
+    $('#hm').onclick=home;
+  } catch(e){ b.disabled=false; b.textContent='③ ていしゅつする'; $('#err').innerHTML='<div class="msg">おくれませんでした：'+esc(errText(e))+'<br>もういちど おしてね。</div>'; }
+}
+
+/* ====================== 先生画面 ====================== */
+let T = { pass:'', data:null, tab:'tasks' };
+const tcall = async (fn,args) => { T.data = await rpc(fn, Object.assign({pass:T.pass}, args||{})); return T.data; };
+
+function teacherHead(){ $('#ttl').textContent='先生用：課題の管理'; $('#subttl').textContent='課題を出す・提出を確かめる'; }
+
+function teacherLogin(err){
+  teacherHead();
+  app.innerHTML='<div class="card" style="max-width:420px"><label for="pw">先生パスワード</label><input id="pw" type="password" autocomplete="current-password">'+(err?'<div class="msg">'+esc(err)+'</div>':'')+'<p><button class="big" id="go">ひらく</button></p></div><p><a href="'+esc(BASE)+'">生徒画面へ</a></p>';
+  const go=async()=>{ const b=$('#go'); b.disabled=true; try{ T.pass=$('#pw').value; await tcall('teacher_data'); try{sessionStorage.setItem('hw-t',T.pass);}catch(e){} tview(); }catch(e){ teacherLogin(errText(e)); } };
+  $('#go').onclick=go; $('#pw').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  $('#pw').focus();
+}
+
+function tview(){
+  const tabs=[['tasks','課題'],['status','提出状況'],['students','生徒'],['qr','二次元コード'],['help','使い方・設定']];
+  app.innerHTML='<div class="tabs noprint">'+tabs.map(([k,v])=>'<button data-tab="'+k+'" class="'+(T.tab===k?'on':'')+'">'+v+'</button>').join('')+'</div><div id="tbody"></div>';
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ T.tab=b.dataset.tab; tview(); });
+  ({tasks:tTasks,status:tStatus,students:tStudents,qr:tQr,help:tHelp})[T.tab]();
+}
+const forCls = (t,s) => !t.cls||t.cls==='全員'||t.cls.split(/[、,\s]+/).includes(s.cls);
+
+function tTasks(edit){
+  const d=T.data, e=edit||{};
+  const cls=[...new Set(d.students.map(s=>s.cls).filter(Boolean))];
+  $('#tbody').innerHTML='<div class="card"><h2 style="margin-top:0">'+(e.id?'課題を直す':'課題を出す')+'</h2>'
+   +'<div class="row"><div class="sp"><label for="f-sub">教科</label><select id="f-sub">'+SUBJECTS.map(s=>'<option'+(s===e.subject?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+(cls.length>1?'<div class="sp"><label for="f-cls">対象</label><select id="f-cls"><option>全員</option>'+cls.map(c=>'<option'+(c===e.cls?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>':'')+'<div class="sp"><label for="f-due">締切</label><input id="f-due" type="date" value="'+esc(e.due||'')+'"></div></div>'
+   +'<label for="f-ttl">タイトル（ひらがな推奨）</label><input id="f-ttl" value="'+esc(e.title||'')+'" placeholder="れい：かきぞめ">'
+   +'<label for="f-body">やること（生徒に表示されます）</label><textarea id="f-body" rows="3" placeholder="れい：「ゆめ」を かいて、しゃしんを とって だそう。">'+esc(e.body||'')+'</textarea>'
+   +'<div id="terr"></div><p class="row"><button id="save">'+(e.id?'直して保存':'課題を出す')+'</button>'+(e.id?'<button class="ghost" id="cancel">やめる</button>':'')+'</p></div>'
+   +'<h2>出している課題（'+d.tasks.length+'）</h2>'
+   +d.tasks.map(t=>{const n=new Set(d.subs.filter(s=>s.taskId===t.id).map(s=>s.studentId)).size; const tot=d.students.filter(s=>forCls(t,s)).length; return '<div class="card"><div class="row"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject)+'</span><b class="sp" style="font-size:19px">'+esc(t.title)+'</b><span class="note">締切 '+esc(t.due||'なし')+'</span></div><p class="note" style="white-space:pre-wrap">'+esc(t.body)+'</p><div class="row"><b class="sp">提出 '+n+' / '+tot+' 人</b><button class="ghost" data-qr="'+esc(t.id)+'">コード</button><button class="ghost" data-ed="'+esc(t.id)+'">直す</button><button class="ghost" data-del="'+esc(t.id)+'">消す</button></div></div>';}).join('');
+  $('#save').onclick=async()=>{ const b=$('#save'); b.disabled=true; try{ await tcall('save_task',{task:{id:e.id||'',subject:$('#f-sub').value,cls:$('#f-cls')?$('#f-cls').value:'全員',due:$('#f-due').value,title:$('#f-ttl').value.trim(),body:$('#f-body').value.trim()}}); tTasks(); }catch(er){ b.disabled=false; $('#terr').innerHTML='<div class="msg">'+esc(errText(er))+'</div>'; } };
+  const c=$('#cancel'); if(c) c.onclick=()=>tTasks();
+  $('#tbody').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ tTasks(d.tasks.find(t=>t.id===b.dataset.ed)); window.scrollTo(0,0); });
+  $('#tbody').querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>qrModal(d.tasks.find(t=>t.id===b.dataset.qr)));
+  $('#tbody').querySelectorAll('[data-del]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } await tcall('delete_task',{id:b.dataset.del}); tTasks(); }; });
+}
+
+function tStatus(){
+  const d=T.data;
+  if(!d.tasks.length){ $('#tbody').innerHTML='<p>まだ課題がありません。</p>'; return; }
+  const cell=(s,t)=>{ if(!forCls(t,s)) return '<td class="note">―</td>'; const m=d.subs.filter(x=>x.taskId===t.id&&x.studentId===s.id); return m.length?'<td><button data-sub="'+esc(m[m.length-1].id)+'" style="background:var(--ok)">✓'+(m.some(x=>x.feedback)?' 済':'')+'</button></td>':'<td style="color:var(--acc);font-weight:700">まだ</td>'; };
+  $('#tbody').innerHTML='<p class="note">✓ を押すと提出物を見て、スタンプを返せます。「済」は返事ずみです。</p><div class="scroll"><table><thead><tr><th>名前</th>'+d.tasks.map(t=>'<th>'+esc(t.title)+'</th>').join('')+'</tr></thead><tbody>'+d.students.map(s=>'<tr><td class="nm">'+esc(s.name)+(s.cls?'<div class="note">'+esc(s.cls)+'</div>':'')+'</td>'+d.tasks.map(t=>cell(s,t)).join('')+'</tr>').join('')+'</tbody></table></div>';
+  $('#tbody').querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subModal(b.dataset.sub));
+}
+
+function subModal(id){
+  const d=T.data, m=d.subs.find(x=>x.id===id), t=d.tasks.find(x=>x.id===m.taskId);
+  const all=d.subs.filter(x=>x.taskId===m.taskId&&x.studentId===m.studentId);
+  const stamps=['よくできました','がんばったね','すばらしい！','ていねいに できたね','もういちど やってみよう'];
+  $('#modal').innerHTML='<div class="modal"><div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(m.name)+'</h2><button class="ghost" id="mx">とじる</button></div><p class="note">'+esc(t?t.title:'')+'</p>'
+   +all.map(x=>'<div class="card"><div class="note">'+esc(x.at)+'</div>'+(x.comment?'<p>「'+esc(x.comment)+'」</p>':'')+'<div class="thumbs">'+x.files.map(f=>'<a data-ph="'+esc(f.id)+'" href="#" aria-label="しゃしんを おおきく みる"><span class="note">よみこみ中…</span></a>').join(' ')+'</div>'+(x.feedback?'<div class="fb">返事：'+esc(x.feedback)+'</div>':'')+'</div>').join('')
+   +'<label>スタンプで返事（最新の提出に付きます）</label><div class="stamps">'+stamps.map(s=>'<button data-st="'+s+'">'+s+'</button>').join('')+'</div><label for="fbt">自由に書く</label><div class="row"><input id="fbt" class="sp" value="'+esc(m.feedback)+'"><button id="fbs">送る</button></div></div></div>';
+  const close=()=>{ $('#modal').innerHTML=''; };
+  $('#mx').onclick=close;
+  const put=async v=>{ await tcall('set_feedback',{sub:id,text:v}); close(); tStatus(); };
+  $('#modal').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>put(b.dataset.st));
+  $('#fbs').onclick=()=>put($('#fbt').value.trim());
+  $('#modal').querySelectorAll('[data-ph]').forEach(async a=>{
+    try { const p=await rpc('get_photo',{pass:T.pass,id:a.dataset.ph}); const src='data:'+p.type+';base64,'+p.data; a.innerHTML='<img src="'+src+'" alt="">'; a.onclick=ev=>{ ev.preventDefault(); bigPhoto(src); }; }
+    catch(e){ a.textContent='（よみこめませんでした）'; }
+  });
+}
+
+function bigPhoto(src){
+  const w=document.createElement('div'); w.className='modal'; w.style.zIndex=10;
+  w.innerHTML='<div style="max-width:100%;max-height:100%;display:grid;gap:10px;justify-items:center"><img src="'+src+'" alt="" style="max-width:100%;max-height:80vh;border-radius:8px;background:#fff"><button>とじる</button></div>';
+  w.querySelector('button').onclick=()=>w.remove(); document.body.appendChild(w);
+}
+
+function tStudents(edit){
+  const d=T.data, e=edit||{};
+  $('#tbody').innerHTML='<div class="card"><h2 style="margin-top:0">'+(e.id?'生徒を直す':'生徒を足す')+'</h2>'
+   +'<div class="row"><div class="sp"><label for="s-nm">名前（先生画面に出ます）</label><input id="s-nm" value="'+esc(e.name||'')+'"></div><div class="sp"><label for="s-yo">よみ（生徒画面に出ます）</label><input id="s-yo" value="'+esc(e.yomi||'')+'"></div></div>'
+   +'<div class="row"><div class="sp"><label for="s-cl">クラス（1人なら空でOK）</label><input id="s-cl" value="'+esc(e.cls||'')+'"></div><div class="sp"><label for="s-pin">あいことば（4けたの数字）</label><input id="s-pin" inputmode="numeric" maxlength="4" placeholder="'+(e.id?'変えるときだけ入れる':'れい：2580')+'"></div></div>'
+   +'<div id="serr"></div><p class="row"><button id="ssave">'+(e.id?'直して保存':'足す')+'</button>'+(e.id?'<button class="ghost" id="scancel">やめる</button>':'')+'</p><p class="note">あいことばは暗号にして保存するため、あとから表示はできません。忘れたら新しく決め直してください。</p></div>'
+   +'<h2>生徒（'+d.students.length+'）</h2>'+d.students.map(s=>'<div class="card row"><b class="sp">'+esc(s.name)+'<span class="note">　'+esc(s.yomi)+(s.cls?'・'+esc(s.cls):'')+'</span></b><button class="ghost" data-sed="'+esc(s.id)+'">直す</button><button class="ghost" data-sdel="'+esc(s.id)+'">消す</button></div>').join('');
+  $('#ssave').onclick=async()=>{ const b=$('#ssave'); b.disabled=true; try{ await tcall('save_student',{student:{id:e.id||'',name:$('#s-nm').value.trim(),yomi:$('#s-yo').value.trim(),cls:$('#s-cl').value.trim(),pin:$('#s-pin').value.trim()}}); tStudents(); }catch(er){ b.disabled=false; $('#serr').innerHTML='<div class="msg">'+esc(errText(er))+'</div>'; } };
+  const c=$('#scancel'); if(c) c.onclick=()=>tStudents();
+  $('#tbody').querySelectorAll('[data-sed]').forEach(b=>b.onclick=()=>{ tStudents(d.students.find(s=>s.id===b.dataset.sed)); window.scrollTo(0,0); });
+  $('#tbody').querySelectorAll('[data-sdel]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } await tcall('delete_student',{id:b.dataset.sdel}); tStudents(); }; });
+}
+
+function qrBox(el,text){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true}); el.firstChild.style.width='240px'; el.firstChild.style.height='240px'; }catch(e){ el.textContent='（コードを作れませんでした）'; } }
+
+function qrModal(t){
+  const url=BASE+'?task='+encodeURIComponent(t.id);
+  $('#modal').innerHTML='<div class="modal"><div class="card" style="text-align:center"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject)+'</span><h2 style="margin:6px 0">'+esc(t.title)+'</h2><p>このコードを読むと、あいことばのあと この課題が開きます。</p><div class="qr" id="qrbox"></div><p class="note" style="word-break:break-all">'+esc(url)+'</p><p class="row noprint" style="justify-content:center"><button id="cp">アドレスをコピー</button><button class="ghost" id="mx">とじる</button></p></div></div>';
+  qrBox($('#qrbox'),url);
+  $('#mx').onclick=()=>{ $('#modal').innerHTML=''; };
+  $('#cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); $('#cp').textContent='コピーしました'; }catch(e){ $('#cp').textContent='コピーできませんでした'; } };
+}
+
+function tQr(){
+  $('#tbody').innerHTML='<div class="card" style="text-align:center"><h2 style="margin-top:0">生徒用の入口（全部の課題）</h2><p>おたよりや しおりに貼ってください。読み取ると、あいことば → 課題一覧 の順に進みます。</p><div class="qr" id="qrall"></div><p class="note" style="word-break:break-all">'+esc(BASE)+'</p><p class="noprint"><button id="pr">このコードを印刷</button></p></div><p class="note">課題ごとのコードは「課題」タブの「コード」ボタンから出せます。</p>';
+  qrBox($('#qrall'),BASE);
+  $('#pr').onclick=()=>window.print();
+}
+
+function tHelp(){
+  $('#tbody').innerHTML='<div class="card"><h2 style="margin-top:0">使い方</h2><ol><li>「生徒」タブで名前・よみ・あいことばを決めます。</li><li>「課題」タブで課題を出します。タイトルと「やること」はひらがなが読みやすいです。</li><li>「二次元コード」タブのコードをおたよりに貼るか、課題ごとのコードを配ります。</li><li>生徒はコードを読み、あいことばを押し、写真を撮って「ていしゅつする」を押します。一度入れたあいことばは、その端末で覚えます。</li><li>「提出状況」で ✓ を押すと、写真を見てスタンプを返せます。返事は生徒の画面に出ます。</li></ol></div>'
+   +'<div class="card"><h2 style="margin-top:0">先生パスワードを変える</h2><label for="np">新しいパスワード（8文字以上）</label><input id="np" type="password" autocomplete="new-password"><div id="perr"></div><p><button id="pch">変える</button></p></div>';
+  $('#pch').onclick=async()=>{ const v=$('#np').value; try{ await rpc('change_password',{pass:T.pass,new:v}); T.pass=v; try{sessionStorage.setItem('hw-t',v);}catch(e){} $('#perr').innerHTML='<div class="fb">変えました。</div>'; }catch(e){ $('#perr').innerHTML='<div class="msg">'+esc(errText(e))+'</div>'; } };
+}
+
+/* ---------- はじめに ---------- */
+if (Q.has('teacher')) {
+  let p=''; try{ p=sessionStorage.getItem('hw-t')||''; }catch(e){}
+  teacherHead();
+  if (p) { T.pass=p; tcall('teacher_data').then(tview).catch(()=>teacherLogin()); } else teacherLogin();
+} else {
+  studentStart();
+}
+}
+</script>
+</body>
+</html>
