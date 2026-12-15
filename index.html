@@ -99,7 +99,7 @@ body.show #tools{display:none}
     <label class="btn blue" id="addPhoto">しゃしん・どうがを ふやす<input type="file" id="photo" accept="image/*,video/*"></label>
   </div>
   <button id="show" class="go">はっぴょう</button>
-  <button id="teachB">せんせい よう</button>
+  <button id="teachB">せんせい よう（ながおし）</button>
   <div id="teach" hidden>
     <button id="tClose" class="go">とじる</button>
     <h2>せんせい よう</h2>
@@ -238,7 +238,7 @@ function firstEmpty(){for(var i=0;i<SEQ.length;i++)if(!isBlank(SEQ[i].ch)&&!writ
 function countDone(){var n=0,t=0;for(var i=0;i<SEQ.length;i++){if(isBlank(SEQ[i].ch))continue;t++;if(written(i))n++}return[n,t]}
 function syncMoji(){var c=countDone(),nx=firstEmpty();
   $('#prog').textContent=c[1]?(c[0]+' / '+c[1]+' もじ'):'';
-  if(!c[1]){$('#nextB').firstChild.nodeValue='ここを おして もじを いれる（せんせい）';$('#nextCh').hidden=true;$('#nextB').disabled=false;return}
+  if(!c[1]){$('#nextB').firstChild.nodeValue='ながおしで もじを いれる（せんせい）';$('#nextCh').hidden=true;$('#nextB').disabled=false;return}
   $('#nextB').disabled=false;
   if(nx>=SEQ.length){$('#nextB').firstChild.nodeValue='できあがり！ なおす';$('#nextCh').hidden=true;return}
   $('#nextB').firstChild.nodeValue='1もじずつ かく';$('#nextCh').hidden=false;$('#nextCh').textContent=SEQ[nx].ch}
@@ -267,7 +267,7 @@ function nextI(i){for(var k=i+1;k<SEQ.length;k++)if(!isBlank(SEQ[k].ch))return k
 function go(i){commitPad();pi=i;loadPad()}
 function openPad(i){if(!SEQ.length)return;pi=i<SEQ.length?i:(prevI(SEQ.length)<0?0:prevI(SEQ.length));$('#pad').hidden=false;padLayout();loadPad()}
 function closePad(keep){$('#pJump').resetJump();if(keep)commitPad();$('#pad').hidden=true;drawBg();syncMoji();var c=countDone();if(keep&&c[0]===c[1]&&c[1])fan()}
-$('#nextB').onclick=function(){if(!countDone()[1]){$('#teachB').onclick();return}openPad(firstEmpty())};
+$('#nextB').onclick=function(){if(!countDone()[1])return;openPad(firstEmpty())};
 $('#pPrev').onclick=function(){var k=prevI(pi);if(k>=0){pon();go(k)}};
 $('#pNext').onclick=function(){var k=nextI(pi);if(k>=0){pon();go(k)}else closePad(true)};
 /* 「もじを えらぶ」は 1びょう ながおし（せいとの まちがい おし ぼうし） */
@@ -294,7 +294,16 @@ bindDraw(pcv,PS,PS,function(p){psnap();px.globalCompositeOperation=pEr?'destinat
 
 $('#allOut').onclick=function(){S.glyphs={};gimgs={};drawBg();syncMoji();save()};
 document.body.appendChild($('#teach'));
-$('#teachB').onclick=function(){$('#teach').hidden=false;try{$('#tTitle').focus()}catch(e){}};
+function openTeach(){$('#teach').hidden=false;try{$('#tTitle').focus()}catch(e){}}
+/* ながおし（1びょう）で うごく ボタン */
+function longPress(b,fn,when){var t=null;
+  function down(e){if(when&&!when())return;if(e&&e.preventDefault)e.preventDefault();clearTimeout(t);b.style.opacity='.6';t=setTimeout(function(){t=null;b.style.opacity='';fn()},1000)}
+  function up(){if(t){clearTimeout(t);t=null}b.style.opacity=''}
+  if(window.PointerEvent){b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)}
+  else{b.addEventListener('touchstart',down,false);b.addEventListener('touchend',up,false);b.addEventListener('touchcancel',up,false);b.addEventListener('mousedown',down);b.addEventListener('mouseup',up)}
+  b.addEventListener('contextmenu',function(e){e.preventDefault()})}
+longPress($('#teachB'),openTeach);
+longPress($('#nextB'),openTeach,function(){return !countDone()[1]});
 $('#tClose').onclick=function(){try{document.activeElement.blur()}catch(e){}$('#teach').hidden=true;onText();layout()};
 /* ぶんを なおしても、かわらない ところの てがきの もじは そのまま のこす */
 function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle').value;S.body=$('#tBody').value;buildSeq();
