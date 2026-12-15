@@ -223,15 +223,16 @@ function fan(){tone(523,0,.14);tone(659,.12,.14);tone(784,.24,.14);tone(1047,.36
 var SEQ=[];/* {ch, title:bool, col, row} */
 var G={};
 function geom(){var g=GRID,cols=S.cols,cell=g.w/(cols+1.4),tw=cell*1.4,rows=Math.floor(g.h/cell),gh=rows*cell,gy=g.y+(g.h-gh)/2;
-  G={x:g.x,y:gy,w:g.w,cell:cell,tw:tw,rows:rows,gh:gh,cols:cols,tx:g.x+cols*cell,trows:Math.floor((gh-tw*1.5)/cell)}}
+  G={x:g.x,y:gy,w:g.w,cell:cell,tw:tw,rows:rows,gh:gh,cols:cols,tx:g.x+cols*cell,trows:Math.floor((gh-tw*1.5)/cell)};
+  var tl=chars(S.title.replace(/\n/g,'')).length;G.th=tl>G.trows?(gh-tw*1.5)/tl:cell}
 function buildSeq(){geom();SEQ=[];var t=chars(S.title.replace(/\n/g,'')),i,r=0,c=0,b;
-  for(i=0;i<t.length&&i<G.trows;i++)SEQ.push({ch:t[i],title:true,row:i});
+  for(i=0;i<t.length;i++)SEQ.push({ch:t[i],title:true,row:i});
   b=chars(S.body);
   for(i=0;i<b.length;i++){if(b[i]==='\n'){if(r>0){c++;r=0}continue}if(r>=G.rows){c++;r=0}if(c>=G.cols)break;SEQ.push({ch:b[i],title:false,col:c,row:r});r++}
 }
 var SMALL='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ',PUNC='、。，．',ROT='ー〜～－—…（）「」()';
-function cellPos(it){if(it.title)return{x:G.tx,y:G.y+G.tw*1.5+it.row*G.cell,w:G.tw,h:G.cell};return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
-function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=G.cell*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
+function cellPos(it){if(it.title)return{x:G.tx,y:G.y+G.tw*1.5+it.row*G.th,w:G.tw,h:G.th};return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
+function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=Math.min(p.w,p.h)*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
   bx.save();bx.fillStyle=ghost?'#c9ccd2':'#1d1a16';bx.textAlign='center';bx.textBaseline='middle';
   if(PUNC.indexOf(ch)>=0){bx.font='600 '+Math.round(s)+'px '+FONT;bx.fillText(ch,cx+G.cell*.3,cy-G.cell*.3)}
   else if(SMALL.indexOf(ch)>=0){bx.font='600 '+Math.round(s*.78)+'px '+FONT;bx.fillText(ch,cx+G.cell*.12,cy-G.cell*.1)}
