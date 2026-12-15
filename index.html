@@ -155,8 +155,8 @@ body.show #tools{display:none}
     <h2>せんせい よう</h2>
     <label for="tName">なまえ（げんこうようしの 2ぎょうめと インスタに でます）</label>
     <input type="text" id="tName" placeholder="なまえ">
-    <label for="tTitle">だい</label>
-    <input type="text" id="tTitle" placeholder="ふゆやすみの おもいで">
+    <p class="fixT">だい：冬休みの思い出（きまり。ふりがな つきで いちばん みぎの ぎょうに でます）</p>
+    <input type="text" id="tTitle" hidden>
     <label for="tBody">ぶん（かいぎょうで つぎの ぎょうへ）</label>
     <textarea id="tBody"></textarea>
     <label class="chk"><input type="checkbox" id="tGhost">かみにも おてほんを うすく みせる</label>
@@ -260,7 +260,7 @@ function buildSeq(){geom();SEQ=[];var R=G.rows,c=0,r=0,i,ch,para=true,
   function fit(a,room){if(a.length<=room)return a;return a.filter(function(x){return !sp(x)})}
   function put(a,start,part){r=start;for(var k=0;k<a.length;k++){if(r>=R){c++;r=0}if(c>=G.cols)return;if(!sp(a[k]))SEQ.push({ch:a[k],col:c,row:r,part:part});r++}c++;r=0}
   t=fit(t,R-2);nm=fit(nm,R-1);
-  if(t.length)put(t,t.length<=R-2?2:Math.max(0,R-t.length),'t');
+  if(t.length)put(t,t.length<=R-2?2:Math.max(0,R-t.length),'t');else c=1;
   if(nm.length)put(nm,nm.length<=R-1?R-1-nm.length:0,'n');
   for(i=0;i<b.length;i++){ch=b[i];
     if(ch==='\n'){if(r>0){c++;r=0}para=true;continue}
@@ -271,6 +271,14 @@ function buildSeq(){geom();SEQ=[];var R=G.rows,c=0,r=0,i,ch,para=true,
     SEQ.push({ch:ch,col:c,row:r,part:'b'});r++}
 }
 var SMALL='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ',PUNC='、。，．',ROT='ー〜～－—…（）「」()';
+/* だいは「冬休みの思い出」で きまり：いちばん みぎの ぎょうに かつじ＋ふりがな */
+var TITLE='冬休みの思い出',TRUBY=[['冬','ふゆ'],['休','やす'],['み',''],['の',''],['思','おも'],['い',''],['出','で']];
+function drawTitle(){var top=TRUBY.length<=G.rows-2?2:0;
+  for(var k=0;k<TRUBY.length&&top+k<G.rows;k++){var p=cellPos({col:0,row:top+k}),s=G.cell*.64,cx=p.x+p.w*.42,cy=p.y+p.h/2,rb=TRUBY[k][1];
+    bx.save();bx.fillStyle='#1d1a16';bx.textAlign='center';bx.textBaseline='middle';bx.font='700 '+Math.round(s)+'px '+FONT;bx.fillText(TRUBY[k][0],cx,cy);
+    if(rb){var rs=Math.round(G.cell*.24),n=chars(rb).length,y0=cy-(n-1)*rs*.55;bx.font='700 '+rs+'px '+FONT;
+      for(var j=0;j<n;j++)bx.fillText(chars(rb)[j],p.x+p.w*.87,y0+j*rs*1.1)}
+    bx.restore()}}
 function cellPos(it){return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
 function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=G.cell*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
   bx.save();bx.fillStyle=ghost?'#c9ccd2':'#1d1a16';bx.textAlign='center';bx.textBaseline='middle';
@@ -304,6 +312,7 @@ function drawBg(){
   bx.strokeStyle='#d0675a';bx.lineWidth=4;
   for(i=1;i<g.cols;i++){bx.beginPath();bx.moveTo(g.x+i*g.cell,g.y);bx.lineTo(g.x+i*g.cell,g.y+g.gh);bx.stroke()}
   bx.lineWidth=6;bx.strokeRect(g.x,g.y,g.w,g.gh);
+  if(!S.title)drawTitle();
   /* いれた もじ と うすい もじ */
   for(i=0;i<SEQ.length;i++){var gi=glyphOf(i);if(gi){var q=cellPos(SEQ[i]),sz=Math.min(q.w,q.h);bx.drawImage(gi,q.x+(q.w-sz)/2,q.y+(q.h-sz)/2,sz,sz)}else if(S.ghost)drawCh(SEQ[i],true)}
   /* つぎに かく マス */
@@ -381,7 +390,7 @@ bindDraw(pcv,PS,PS,function(p){psnap();px.globalCompositeOperation=pEr?'destinat
 
 $('#allOut').onclick=function(){S.glyphs={};gimgs={};drawBg();syncMoji();save()};
 document.body.appendChild($('#teach'));
-function openTeach(){$('#teach').hidden=false;try{$('#tTitle').focus()}catch(e){}}
+function openTeach(){$('#teach').hidden=false;try{$('#tName').focus()}catch(e){}}
 /* ながおし（1びょう）で うごく ボタン */
 function longPress(b,fn,when){var t=null;
   function down(e){if(when&&!when())return;if(e&&e.preventDefault)e.preventDefault();clearTimeout(t);b.style.opacity='.6';t=setTimeout(function(){t=null;b.style.opacity='';fn()},1000)}
@@ -393,13 +402,14 @@ longPress($('#teachB'),openTeach);
 longPress($('#nextB'),openTeach,function(){return !countDone()[1]});
 $('#tClose').onclick=function(){try{document.activeElement.blur()}catch(e){}$('#teach').hidden=true;onText();layout()};
 /* ぶんを なおしても、かわらない ところの てがきの もじは そのまま のこす */
-function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle').value;S.body=$('#tBody').value;S.name=$('#tName').value;buildSeq();
+function onText(){var old=SEQ.map(function(x){return x.ch});S.title='';S.body=$('#tBody').value;S.name=$('#tName').value;buildSeq();remapGlyphs(old);drawBg();syncMoji();save()}
+function remapGlyphs(old){
   var nw=SEQ.map(function(x){return x.ch}),p=0,q=0,G2={},i;
   while(p<old.length&&p<nw.length&&old[p]===nw[p])p++;
   while(q<old.length-p&&q<nw.length-p&&old[old.length-1-q]===nw[nw.length-1-q])q++;
   for(i=0;i<p;i++)if(S.glyphs[i])G2[i]=S.glyphs[i];
   for(i=0;i<q;i++){var o=old.length-1-i,n=nw.length-1-i;if(S.glyphs[o])G2[n]=S.glyphs[o]}
-  S.glyphs=G2;gimgs={};drawBg();syncMoji();save()}
+  S.glyphs=G2;gimgs={}}
 $('#tName').oninput=onText;
 $('#tTitle').oninput=onText;$('#tBody').oninput=onText;
 $('#tTitle').onchange=onText;$('#tBody').onchange=onText;
@@ -498,7 +508,7 @@ function igOpen(){igUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e)
   h+='<div class="igs page"><img src="'+pageImage()+'" alt="えにっき"></div>';
   $('#igTrack').innerHTML=h;igN=S.photos.length+1;igLikes=0;$('#igLikes').textContent='0';$('#igHeart').className='';
   var nm=S.name||'わたし';$('#igName').textContent=nm;$('#igCapName').textContent=nm;$('#igAv').textContent=chars(nm)[0]||'';
-  $('#igCap').textContent=(S.title?S.title+'\n':'')+S.body;
+  $('#igCap').textContent=TITLE+'\n'+S.body;
   $('#ig').hidden=false;igSize();igGo(0);fan()}
 function like(big){igLikes++;$('#igLikes').textContent=igLikes;var hb=$('#igHeart');hb.className='on';setTimeout(function(){hb.className='on pop'},10);tone(880,0,.12);tone(1320,.1,.25);
   if(big){var b=$('#igBig');b.className='igbig';setTimeout(function(){b.className='igbig on'},10)}}
@@ -565,7 +575,7 @@ function hwConfirm(t){var np=0,nv=0,big=false,i,it;for(i=0;i<S.photos.length;i++
         hwJob=null;tone(660,0,.12);tone(990,.12,.3);hwBox('<h2 style="color:#178a52">ていしゅつ できたよ！</h2><p>「'+hwEsc(t.title)+'」を だしました。<br>よく がんばったね。</p><button class="sbig" id="hwOk" style="background:#178a52;border-color:#178a52">とじる</button>');$('#hwOk').onclick=hwClose},fail)}
     b.textContent='おくっています…';
     if(J.sub)return next();
-    hwCall('submit',{p_pin:hwHome.pin,p_task:t.id,p_comment:(S.title||'')},function(sub){if(!sub)return fail('あいことばを たしかめてね');J.sub=sub;next()},fail)}}
+    hwCall('submit',{p_pin:hwHome.pin,p_task:t.id,p_comment:TITLE},function(sub){if(!sub)return fail('あいことばを たしかめてね');J.sub=sub;next()},fail)}}
 $('#sendB').onclick=hwStart;
 
 /* はっぴょう */
@@ -576,7 +586,7 @@ $('#exit').onclick=function(){document.body.className=document.body.className.re
 layout();buildSeq();drawBg();syncMoji();syncPhoto();
 dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=Math.min(14,Math.max(10,d.cols));S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost;S.name=d.name||''}
   $('#tName').value=S.name;$('#tTitle').value=S.title;$('#tBody').value=S.body;$('#tGhost').checked=S.ghost;
-  loadImgs(function(){syncSize();syncPhoto();buildSeq();drawBg();syncMoji();layout();
+  loadImgs(function(){syncSize();syncPhoto();buildSeq();if(S.title){var old=SEQ.map(function(x){return x.ch});S.title='';$('#tTitle').value='';buildSeq();remapGlyphs(old);save()}drawBg();syncMoji();layout();
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBg)}catch(e){}
     if(S.ink){var im=new Image();im.onload=function(){ix.save();ix.setTransform(1,0,0,1,0,0);ix.globalCompositeOperation='source-over';ix.drawImage(im,0,0,ink.width,ink.height);ix.restore()};im.src=S.ink}})})});
 })();
