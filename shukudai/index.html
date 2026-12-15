@@ -9,10 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1a2e);--card:light-dark(#fff,#18253d);--ink:light-dark(#14213a,#eef3fb);--sub:light-dark(#566480,#a9b6cc);--line:light-dark(#d7dfeb,#2b3b58);--main:#1f5fbf;--main-ink:#fff;--acc:#e8563f;--ok:#178a52;--okbg:light-dark(#e3f5ea,#173826)}
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#14213a;--sub:#566480;--line:#d7dfeb}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1a2e);--card:light-dark(#fff,#18253d);--ink:light-dark(#14213a,#eef3fb);--sub:light-dark(#566480,#a9b6cc);--line:light-dark(#d7dfeb,#2b3b58)}}
+:root{--main:#1f5fbf;--main-ink:#fff;--acc:#e8563f;--ok:#178a52;--okbg:light-dark(#e3f5ea,#173826)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;overflow-x:hidden;overflow-x:clip}
 header{background:var(--main);color:var(--main-ink);padding:18px 16px 22px;position:relative;overflow:hidden}
 header .in,main{max-width:900px;margin:0 auto}
 header h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.1;font-weight:900}
@@ -67,7 +69,7 @@ td button{min-height:40px;padding:6px 10px;font-size:15px}
 .scroll{overflow-x:auto}
 .qr{display:grid;place-items:center;background:#fff;padding:16px;border-radius:12px;margin:10px auto;width:max-content}
 .note{font-size:14px;color:var(--sub)}
-.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 .modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto}
 .stamps{display:flex;gap:8px;flex-wrap:wrap}
 .stamps button{background:#fff7d6;color:#5a4300;border:2px solid #e9c94b}
@@ -162,7 +164,7 @@ function home(){
 }
 
 function openTask(id){
-  const t = S.tasks.find(x=>x.id===id); S.files=[];
+  const t = S.tasks.find(x=>x.id===id); S.files=[]; S.job=null;
   const mine = S.subs.filter(x=>x.taskId===id);
   app.innerHTML = '<p><button class="ghost" id="bk">← しゅくだいの いちらん</button></p>'
     +'<div class="card" style="border-color:'+color(t.subject)+'"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject||'')+'</span><h2 style="margin:6px 0;font-size:26px">'+esc(t.title)+'</h2><p style="white-space:pre-wrap;font-size:19px">'+esc(t.body)+'</p>'+(t.due?'<p class="note">しめきり：'+esc(jd(t.due))+'</p>':'')+'</div>'
@@ -176,6 +178,7 @@ function openTask(id){
 }
 
 function thumbs(){
+  S.job=null;
   $('#thumbs').innerHTML = S.files.map((f,i)=>'<div>'+(f.video?'<div class="card" style="width:110px;height:110px;margin:0;display:grid;place-items:center;font-weight:700">どうが</div>':'<img src="data:'+f.type+';base64,'+f.data+'" alt="しゃしん'+(i+1)+'">')+'<button data-x="'+i+'" aria-label="けす">×</button></div>').join('');
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ S.files.splice(+b.dataset.x,1); thumbs(); });
 }
@@ -195,16 +198,21 @@ async function send(t){
   if (!S.files.length && !cmt) { $('#err').innerHTML='<div class="msg">しゃしんか ひとことを いれてね</div>'; return; }
   if (S.files.some(f=>f.video && f.video.size>50*1024*1024)) { $('#err').innerHTML='<div class="msg">ながすぎる どうがが あるよ。10びょうくらいの どうがに してね。</div>'; return; }
   const b=$('#send'); b.disabled=true;
+  if (!S.job || S.job.t!==t.id || S.job.files!==S.files.length) S.job={t:t.id, files:S.files.length, sub:'', i:0};
+  const J=S.job;
   try {
     b.textContent='おくっています…';
-    const sub = await rpc('submit',{pin:S.pin, task:t.id, comment:cmt});
-    for (let i=0;i<S.files.length;i++){ b.textContent='しゃしんを おくっています（'+(i+1)+'/'+S.files.length+'）'; const f=S.files[i], n=String(i+1).padStart(2,'0');
-      if (f.video) { const ext=/quicktime/.test(f.type)||/\.mov$/i.test(f.name)?'mov':'mp4'; const r=await fetch(SB_URL+'/storage/v1/object/hw-media/'+sub+'/'+n+'.'+ext,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':f.type},body:f.video}); if(!r.ok) throw new Error('どうがを おくれませんでした（'+r.status+'）'); }
-      else await rpc('add_photo',{pin:S.pin, sub, name:n+'_'+f.name, type:f.type, data:f.data}); }
+    if (!J.sub) { J.sub = await rpc('submit',{pin:S.pin, task:t.id, comment:cmt}); if(!J.sub) throw new Error('あいことばを たしかめてね'); }
+    const sub = J.sub;
+    for (let i=J.i;i<S.files.length;i++){ b.textContent='しゃしんを おくっています（'+(i+1)+'/'+S.files.length+'）'; const f=S.files[i], n=String(i+1).padStart(2,'0');
+      if (f.video) { const ext=/quicktime/.test(f.type)||/\.mov$/i.test(f.name)?'mov':'mp4'; const r=await fetch(SB_URL+'/storage/v1/object/hw-media/'+sub+'/'+n+'.'+ext,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':f.type},body:f.video}); if(!r.ok && r.status!==409 && !/"409"/.test(await r.text())) throw new Error('どうがを おくれませんでした（'+r.status+'）'); }
+      else await rpc('add_photo',{pin:S.pin, sub, name:n+'_'+f.name, type:f.type, data:f.data});
+      J.i=i+1; }
+    S.job=null;
     const r = await rpc('student_home',{pin:S.pin}); S.tasks=r.tasks; S.subs=r.subs;
     app.innerHTML='<div class="party"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#178a52"/><path d="M28 52l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>ていしゅつ できたよ！</h2><p style="font-size:20px">「'+esc(t.title)+'」を だしました。<br>よく がんばったね。</p><p><button class="big" id="hm">しゅくだいの いちらんへ</button></p></div>';
     $('#hm').onclick=home;
-  } catch(e){ b.disabled=false; b.textContent='③ ていしゅつする'; $('#err').innerHTML='<div class="msg">おくれませんでした：'+esc(errText(e))+'<br>もういちど おしてね。</div>'; }
+  } catch(e){ if(/ていしゅつが みつかりません/.test(errText(e))) S.job=null; b.disabled=false; b.textContent='③ ていしゅつする'; $('#err').innerHTML='<div class="msg">おくれませんでした：'+esc(errText(e))+'<br>もういちど おしてね。</div>'; }
 }
 
 /* ====================== 先生画面 ====================== */
@@ -243,7 +251,7 @@ function tTasks(edit){
   const c=$('#cancel'); if(c) c.onclick=()=>tTasks();
   $('#tbody').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ tTasks(d.tasks.find(t=>t.id===b.dataset.ed)); window.scrollTo(0,0); });
   $('#tbody').querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>qrModal(d.tasks.find(t=>t.id===b.dataset.qr)));
-  $('#tbody').querySelectorAll('[data-del]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } await tcall('delete_task',{id:b.dataset.del}); tTasks(); }; });
+  $('#tbody').querySelectorAll('[data-del]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } try{ await tcall('delete_task',{id:b.dataset.del}); tTasks(); }catch(er){ b.textContent='消せませんでした'; } }; });
 }
 
 function tStatus(){
@@ -263,7 +271,7 @@ function subModal(id){
    +'<label>スタンプで返事（最新の提出に付きます）</label><div class="stamps">'+stamps.map(s=>'<button data-st="'+s+'">'+s+'</button>').join('')+'</div><label for="fbt">自由に書く</label><div class="row"><input id="fbt" class="sp" value="'+esc(m.feedback)+'"><button id="fbs">送る</button></div></div></div>';
   const close=()=>{ $('#modal').innerHTML=''; };
   $('#mx').onclick=close;
-  const put=async v=>{ await tcall('set_feedback',{sub:id,text:v}); close(); tStatus(); };
+  const put=async v=>{ try{ await tcall('set_feedback',{sub:id,text:v}); close(); tStatus(); }catch(er){ $('#fbs').textContent='送れませんでした'; } };
   $('#modal').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>put(b.dataset.st));
   $('#fbs').onclick=()=>put($('#fbt').value.trim());
   $('#modal').querySelectorAll('.car').forEach(c=>{
@@ -278,10 +286,10 @@ function subModal(id){
       if (a.dataset.k==='video') {
         const r=await fetch(SB_URL+'/storage/v1/object/authenticated/hw-media/'+a.dataset.f.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:SB_KEY,'x-hw-pass':T.pass}});
         if(!r.ok) throw new Error();
-        const u=URL.createObjectURL(await r.blob()); const v=document.createElement('video'); v.src=u; v.controls=true; v.playsInline=true; v.preload='metadata'; a.replaceChildren(v);
+        const u=URL.createObjectURL(await r.blob()); const v=document.createElement('video'); v.src=u; v.controls=true; v.playsInline=true; v.preload='metadata'; a.innerHTML=''; a.appendChild(v);
       } else {
         const p=await rpc('get_photo',{pass:T.pass,id:a.dataset.f}); const src='data:'+p.type+';base64,'+p.data;
-        const im=document.createElement('img'); im.src=src; im.alt=''; im.onclick=()=>bigPhoto(src); a.replaceChildren(im);
+        const im=document.createElement('img'); im.src=src; im.alt=''; im.onclick=()=>bigPhoto(src); a.innerHTML=''; a.appendChild(im);
       }
     } catch(e){ a.innerHTML='<span>（よみこめませんでした）</span>'; }
   });
@@ -303,7 +311,7 @@ function tStudents(edit){
   $('#ssave').onclick=async()=>{ const b=$('#ssave'); b.disabled=true; try{ await tcall('save_student',{student:{id:e.id||'',name:$('#s-nm').value.trim(),yomi:$('#s-yo').value.trim(),cls:$('#s-cl').value.trim(),pin:$('#s-pin').value.trim()}}); tStudents(); }catch(er){ b.disabled=false; $('#serr').innerHTML='<div class="msg">'+esc(errText(er))+'</div>'; } };
   const c=$('#scancel'); if(c) c.onclick=()=>tStudents();
   $('#tbody').querySelectorAll('[data-sed]').forEach(b=>b.onclick=()=>{ tStudents(d.students.find(s=>s.id===b.dataset.sed)); window.scrollTo(0,0); });
-  $('#tbody').querySelectorAll('[data-sdel]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } await tcall('delete_student',{id:b.dataset.sdel}); tStudents(); }; });
+  $('#tbody').querySelectorAll('[data-sdel]').forEach(b=>{ let armed=false; b.onclick=async()=>{ if(!armed){ armed=true; b.textContent='提出物ごと消す'; b.classList.remove('ghost'); b.classList.add('acc'); return; } try{ await tcall('delete_student',{id:b.dataset.sdel}); tStudents(); }catch(er){ b.textContent='消せませんでした'; } }; });
 }
 
 function qrBox(el,text){ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true}); el.firstChild.style.width='240px'; el.firstChild.style.height='240px'; }catch(e){ el.textContent='（コードを作れませんでした）'; } }

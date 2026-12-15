@@ -46,7 +46,7 @@ body.show #tools{display:none}
 .shake{-webkit-animation:sh .4s;animation:sh .4s}
 @-webkit-keyframes sh{25%{-webkit-transform:translateX(-6px)}75%{-webkit-transform:translateX(6px)}}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#teach{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#eef3fa;padding:16px max(16px,6vw) 40px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#teach{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:#eef3fa;padding:16px 16px 40px;padding:16px max(16px,6vw) 40px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #teach h2{font-size:22px;margin:0 0 12px}
 #tClose{float:right;margin:0}
 #teach textarea{height:200px!important;font-size:22px!important}
@@ -111,8 +111,9 @@ body.show #tools{display:none}
 @page{size:A4 portrait;margin:8mm}
 #sendM{position:fixed;left:0;top:0;right:0;bottom:0;z-index:76;background:#eef3fb;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;text-align:center;color:#14213a}
 #sendM .sb{max-width:560px;margin:0 auto}#sendM h2{font-size:26px;margin:10px 0}#sendM p{font-size:19px;line-height:1.6;margin:8px 0}
-#sendM .spad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:10px auto}#sendM .spad button{font-size:30px;min-height:68px}
-#sendM .sdots{display:flex;justify-content:center;gap:14px;margin:14px 0}#sendM .sdots i{width:22px;height:22px;border-radius:50%;border:3px solid #1f5fbf}#sendM .sdots i.on{background:#1f5fbf}
+#sendM .spad{max-width:320px;margin:10px auto}#sendM .spad button{font-size:30px;min-height:68px;display:inline-block;width:30%;margin:4px 1.5%;vertical-align:top}
+@supports (display:grid){#sendM .spad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#sendM .spad button{width:auto;margin:0}}
+#sendM .sdots{display:flex;justify-content:center;margin:14px 0}#sendM .sdots i{margin:0 7px;width:22px;height:22px;border-radius:50%;border:3px solid #1f5fbf}#sendM .sdots i.on{background:#1f5fbf}
 #sendM .stask{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:14px 16px;font-size:22px;text-align:left;background:#fff}#sendM .stask b{flex:1}
 #sendM .sdone{color:#178a52;font-size:16px;font-weight:700}#sendM .syet{color:#e8563f;font-size:16px;font-weight:700}
 #sendM .smsg{background:#fde2dc;color:#8a1f0f;border-radius:12px;padding:10px;font-weight:700;margin:10px 0}
@@ -535,9 +536,9 @@ function hwCall(fn,args,ok,ng){var x=new XMLHttpRequest();x.open('POST',HW.url+f
   x.onerror=function(){ng('つながりませんでした。ネットを たしかめてね')};x.send(JSON.stringify(args))}
 function hwEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function hwPin(){try{return localStorage.getItem('hw-pin')?JSON.parse(localStorage.getItem('hw-pin')):''}catch(e){return''}}
-var hwImg='',hwHome=null;
+var hwImg='',hwHome=null,hwJob=null;
 function hwBox(h){$('#sendBox').innerHTML=h}
-function hwClose(){$('#sendM').hidden=true;hwImg=''}
+function hwClose(){$('#sendM').hidden=true;hwImg='';hwJob=null}
 function hwStart(){hwImg=pageImage();$('#sendM').hidden=false;var p=hwPin();if(p)hwLoad(p,function(){hwPad('')});else hwPad('')}
 function hwPad(err){var pin='';
   function draw(e){var h='<h2>せんせいに だす</h2><p>あいことば（4けた）を おしてね</p><div class="sdots">';for(var i=0;i<4;i++)h+='<i class="'+(i<pin.length?'on':'')+'"></i>';h+='</div>'+(e?'<div class="smsg">'+hwEsc(e)+'</div>':'')+'<div class="spad">';
@@ -554,25 +555,25 @@ function hwTasks(){var r=hwHome.r,h='<h2>どの しゅくだいに だす？</h2
   each($('#sendBox').querySelectorAll('[data-t]'),function(b){b.onclick=function(){hwConfirm(list[+b.getAttribute('data-t')])}})}
 function hwPad2(n){return(n<10?'0':'')+n}
 function hwUpload(name,file,ok,ng){var x=new XMLHttpRequest();x.open('POST',HW.url.replace('/rest/v1/rpc/hw_','/storage/v1/object/hw-media/')+name,true);x.setRequestHeader('apikey',HW.key);x.setRequestHeader('Content-Type',file.type||'video/mp4');
-  x.onload=function(){if(x.status>=200&&x.status<300)ok();else{var j=null;try{j=JSON.parse(x.responseText)}catch(e){}ng((j&&j.message)||('どうがを おくれませんでした（'+x.status+'）'))}};x.onerror=function(){ng('つながりませんでした。ネットを たしかめてね')};x.send(file)}
+  x.onload=function(){var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if((x.status>=200&&x.status<300)||x.status===409||(j&&String(j.statusCode)==='409'))ok();else{ng((j&&j.message)||('どうがを おくれませんでした（'+x.status+'）'))}};x.onerror=function(){ng('つながりませんでした。ネットを たしかめてね')};x.send(file)}
 function hwConfirm(t){var np=0,nv=0,big=false,i,it;for(i=0;i<S.photos.length;i++){it=S.photos[i];if(typeof it==='string')np++;else{nv++;if(it.v&&it.v.size>50*1024*1024)big=true}}
   var what=[];if(np)what.push('しゃしん '+np+'まい');if(nv)what.push('どうが '+nv+'こ');what.push('えにっき');
   hwBox('<h2>「'+hwEsc(t.title)+'」に だすよ</h2><p><img src="'+hwImg+'" alt="えにっき"></p><p>'+hwEsc(what.join('・'))+' を おくります</p>'+(big?'<div class="smsg">ながすぎる どうがが あるよ。10びょうくらいの どうがに してね。</div>':'<button class="sbig" id="hwGo">だす</button>')+'<p><button id="hwBack">えらびなおす</button></p>');
   $('#hwBack').onclick=hwTasks;if(big)return;
   $('#hwGo').onclick=function(){var b=this;b.disabled=true;
-    var fail=function(m){b.disabled=false;b.textContent='もういちど だす';var e=document.createElement('div');e.className='smsg';e.textContent='おくれませんでした：'+m;b.parentNode.insertBefore(e,b)};
-    var items=S.photos.slice(),total=items.length+1;
+    var fail=function(m){if(/ていしゅつが みつかりません/.test(m))hwJob=null;b.disabled=false;b.textContent='もういちど だす';var e=document.createElement('div');e.className='smsg';e.textContent='おくれませんでした：'+m;b.parentNode.insertBefore(e,b)};
+    var J=(hwJob&&hwJob.t===t.id)?hwJob:(hwJob={t:t.id,sub:null,k:0,items:S.photos.slice()}),total=J.items.length+1;
+    function next(){b.textContent='おくっています（'+Math.min(J.k+1,total)+'/'+total+'）';
+      var ok=function(){J.k++;next()};
+      if(J.k<J.items.length){var it=J.items[J.k],n=hwPad2(J.k+1);
+        if(typeof it==='string')hwCall('add_photo',{p_pin:hwHome.pin,p_sub:J.sub,p_name:n+'_photo.jpg',p_type:'image/jpeg',p_data:it.split(',')[1]},ok,fail);
+        else{var ext=(/quicktime/.test(it.v.type)||/\.mov$/i.test(it.v.name||''))?'mov':((it.v.name||'').split('.').pop().toLowerCase()||'mp4');if(!/^[a-z0-9]{2,4}$/.test(ext))ext='mp4';hwUpload(J.sub+'/'+n+'.'+ext,it.v,ok,fail)}
+        return}
+      hwCall('add_photo',{p_pin:hwHome.pin,p_sub:J.sub,p_name:'99_enikki.jpg',p_type:'image/jpeg',p_data:hwImg.split(',')[1]},function(){
+        hwJob=null;tone(660,0,.12);tone(990,.12,.3);hwBox('<h2 style="color:#178a52">ていしゅつ できたよ！</h2><p>「'+hwEsc(t.title)+'」を だしました。<br>よく がんばったね。</p><button class="sbig" id="hwOk" style="background:#178a52;border-color:#178a52">とじる</button>');$('#hwOk').onclick=hwClose},fail)}
     b.textContent='おくっています…';
-    hwCall('submit',{p_pin:hwHome.pin,p_task:t.id,p_comment:TITLE},function(sub){
-      var k=0;
-      function next(){b.textContent='おくっています（'+Math.min(k+1,total)+'/'+total+'）';
-        if(k<items.length){var it=items[k],n=hwPad2(k+1);k++;
-          if(typeof it==='string')hwCall('add_photo',{p_pin:hwHome.pin,p_sub:sub,p_name:n+'_photo.jpg',p_type:'image/jpeg',p_data:it.split(',')[1]},next,fail);
-          else{var ext=(/quicktime/.test(it.v.type)||/\.mov$/i.test(it.v.name||''))?'mov':((it.v.name||'').split('.').pop().toLowerCase()||'mp4');if(!/^[a-z0-9]{2,4}$/.test(ext))ext='mp4';hwUpload(sub+'/'+n+'.'+ext,it.v,next,fail)}
-          return}
-        hwCall('add_photo',{p_pin:hwHome.pin,p_sub:sub,p_name:'99_enikki.jpg',p_type:'image/jpeg',p_data:hwImg.split(',')[1]},function(){
-          tone(660,0,.12);tone(990,.12,.3);hwBox('<h2 style="color:#178a52">ていしゅつ できたよ！</h2><p>「'+hwEsc(t.title)+'」を だしました。<br>よく がんばったね。</p><button class="sbig" id="hwOk" style="background:#178a52;border-color:#178a52">とじる</button>');$('#hwOk').onclick=hwClose},fail)}
-      next()},fail)}}
+    if(J.sub)return next();
+    hwCall('submit',{p_pin:hwHome.pin,p_task:t.id,p_comment:TITLE},function(sub){if(!sub)return fail('あいことばを たしかめてね');J.sub=sub;next()},fail)}}
 $('#sendB').onclick=hwStart;
 
 /* はっぴょう */
