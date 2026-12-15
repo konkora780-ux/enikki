@@ -529,7 +529,7 @@ function hwPin(){try{return localStorage.getItem('hw-pin')?JSON.parse(localStora
 var hwImg='',hwHome=null,hwJob=null;
 function hwBox(h){$('#sendBox').innerHTML=h}
 function hwClose(){$('#sendM').hidden=true;hwImg='';hwJob=null}
-function hwStart(){hwImg=pageImage();$('#sendM').hidden=false;var p=hwPin();if(p)hwLoad(p,function(){hwPad('')});else hwPad('')}
+function hwStart(){hwImg=pageImage();$('#sendM').hidden=false;hwBox('<p>じゅんびしています…</p>');hwLoad(hwPin()||'',function(){hwPad('')})}
 function hwPad(err){var pin='';
   function draw(e){var h='<h2>せんせいに だす</h2><p>あいことば（4けた）を おしてね</p><div class="sdots">';for(var i=0;i<4;i++)h+='<i class="'+(i<pin.length?'on':'')+'"></i>';h+='</div>'+(e?'<div class="smsg">'+hwEsc(e)+'</div>':'')+'<div class="spad">';
     var ks=[1,2,3,4,5,6,7,8,9,'けす',0,'やめる'];for(i=0;i<ks.length;i++)h+='<button data-k="'+ks[i]+'"'+(typeof ks[i]==='string'?' style="font-size:18px"':'')+'>'+ks[i]+'</button>';hwBox(h+'</div>');
@@ -550,7 +550,9 @@ function hwConfirm(t){var np=0,nv=0,big=false,i,it;for(i=0;i<S.photos.length;i++
   var what=[];if(np)what.push('しゃしん '+np+'まい');if(nv)what.push('どうが '+nv+'こ');what.push('えにっき');
   hwBox('<h2>「'+hwEsc(t.title)+'」に だすよ</h2><p><img src="'+hwImg+'" alt="えにっき"></p><p>'+hwEsc(what.join('・'))+' を おくります</p>'+(big?'<div class="smsg">ながすぎる どうがが あるよ。10びょうくらいの どうがに してね。</div>':'<button class="sbig" id="hwGo">だす</button>')+'<p><button id="hwBack">えらびなおす</button></p>');
   $('#hwBack').onclick=hwTasks;if(big)return;
-  $('#hwGo').onclick=function(){var b=this;b.disabled=true;
+  $('#hwGo').onclick=function(){var g=this;g.hidden=true;$('#hwBack').hidden=true;var q=document.createElement('div');q.innerHTML='<p style="font-size:24px;font-weight:700">ほんとうに せんせいに おくりますか？</p><button class="sbig" id="hwYes">はい、おくる</button><p><button id="hwNo">いいえ</button></p>';g.parentNode.insertBefore(q,g);
+    $('#hwNo').onclick=function(){hwConfirm(t)};$('#hwYes').onclick=function(){q.querySelector('p').hidden=true;$('#hwNo').hidden=true;hwSend(t,this)}};
+  function hwSend(t,b){b.disabled=true;
     var fail=function(m){if(/ていしゅつが みつかりません/.test(m))hwJob=null;b.disabled=false;b.textContent='もういちど だす';var e=document.createElement('div');e.className='smsg';e.textContent='おくれませんでした：'+m;b.parentNode.insertBefore(e,b)};
     var J=(hwJob&&hwJob.t===t.id)?hwJob:(hwJob={t:t.id,sub:null,k:0,items:S.photos.slice()}),total=J.items.length+1;
     function next(){b.textContent='おくっています（'+Math.min(J.k+1,total)+'/'+total+'）';

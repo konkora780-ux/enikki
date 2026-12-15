@@ -126,8 +126,9 @@ let S = { me:null, pin:'', tasks:[], subs:[], files:[] };
 let wantTask = Q.get('task') || '';
 
 async function studentStart(){
-  const pin = store.get('hw-pin');
-  if (pin) { try { await loadHome(pin); return; } catch(e){ store.del('hw-pin'); } }
+  const pin = store.get('hw-pin') || '';
+  try { await loadHome(pin); return; } catch(e){ store.del('hw-pin'); }
+  if (pin) { try { await loadHome(''); return; } catch(e){} }
   pinPad();
 }
 
@@ -156,10 +157,10 @@ async function loadHome(pin){
 function home(){
   const done = id => S.subs.filter(x=>x.taskId===id);
   const n = S.tasks.filter(t=>done(t.id).length).length;
-  app.innerHTML = '<div class="row"><h2 class="sp" style="margin:6px 0">'+esc(S.me.yomi||S.me.name)+' さんの しゅくだい</h2><button class="ghost" id="out">おわる</button></div>'
+  app.innerHTML = '<div class="row"><h2 class="sp" style="margin:6px 0">'+(S.me.yomi||S.me.name?esc(S.me.yomi||S.me.name)+' さんの':'あなたの')+' しゅくだい</h2>'+(S.pin?'<button class="ghost" id="out">おわる</button>':'')+'</div>'
     +'<p style="font-size:20px;font-weight:700">'+S.tasks.length+'こ のうち <span style="color:var(--ok);font-size:28px">'+n+'こ</span> だしたよ</p>'
     + (S.tasks.length ? S.tasks.map(t=>{const d=done(t.id); const fb=[...d].reverse().find(x=>x.feedback); return '<button class="task card" data-t="'+esc(t.id)+'"><span class="ic" style="background:'+color(t.subject)+'">'+esc((t.subject||'?').slice(0,1))+'</span><span class="sp"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject||'')+'</span><b>'+esc(t.title)+'</b>'+(t.due?'<span class="note">しめきり '+esc(jd(t.due))+'</span>':'')+(fb?'<span class="fb" style="display:block;margin-top:6px;padding:4px 10px">先生から：'+esc(fb.feedback)+'</span>':'')+'</span>'+(d.length?'<span class="done">✓ だした</span>':'<span class="yet">まだ</span>')+'</button>';}).join('') : '<div class="card">いまは しゅくだいが ありません。</div>');
-  $('#out').onclick=()=>{ store.del('hw-pin'); S={me:null,pin:'',tasks:[],subs:[],files:[]}; pinPad(); };
+  if ($('#out')) $('#out').onclick=()=>{ store.del('hw-pin'); S={me:null,pin:'',tasks:[],subs:[],files:[]}; pinPad(); };
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openTask(b.dataset.t));
 }
 
