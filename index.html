@@ -14,7 +14,7 @@ html,body{height:100%;margin:0}
 body{background:#d9dde3;color:#1d1a16;font:bold 16px/1.4 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;padding:10px;display:-webkit-box;display:-webkit-flex;display:flex}
 body.tate{-webkit-flex-direction:column;flex-direction:column}
 button,label.btn{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;border:2px solid #c4c9d1;border-radius:14px;min-height:46px;min-width:46px;padding:6px 12px;margin:0 8px 8px 0;font:inherit;background:#fff;color:#1d1a16;display:inline-block;vertical-align:middle;position:relative;overflow:hidden;-webkit-appearance:none}
-button[aria-pressed=true]{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+button[aria-pressed=true]{background:#0095f6;border-color:#0095f6;color:#fff}
 .sw{border-radius:50%;padding:0;width:46px;height:46px;border-color:#fff}
 .sw[aria-pressed=true]{background:inherit;border:4px solid #1d1a16}
 label.btn input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:16px}
@@ -24,8 +24,8 @@ body.tate #tools{width:auto;overflow:visible}
 #tools small{display:block;color:#5a5f68;margin:2px 0 4px}
 body.tate #tools small{display:inline-block;margin-right:6px}
 body.tate #tools .g{display:inline}
-.go{background:#d9312b;border-color:#9b1a16;color:#fff}
-.blue{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+.go{background:#e1306c;background-image:-webkit-linear-gradient(45deg,#feda75,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5);background-image:linear-gradient(45deg,#feda75,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5);border-color:transparent;color:#fff}
+.blue{background:#0095f6;border-color:#0095f6;color:#fff}
 #stage{-webkit-flex:1;flex:1;position:relative;min-height:0;min-width:0}
 #page{position:absolute;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 #page canvas{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -72,6 +72,35 @@ body.show #tools{display:none}
 #thumbs .th{position:relative;display:inline-block;width:76px;height:76px;margin:0 8px 8px 0;border-radius:10px;overflow:hidden;border:2px solid #c4c9d1;vertical-align:top}
 #thumbs .th img{width:100%;height:100%;object-fit:cover}
 #thumbs .th button{position:absolute;right:2px;top:2px;min-height:30px;min-width:30px;padding:0 6px;margin:0;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+#ig{position:fixed;left:0;top:0;right:0;bottom:0;z-index:70;background:#fafafa;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;color:#262626}
+.igc{margin:12px auto;background:#fff;border:1px solid #dbdbdb;border-radius:10px;overflow:hidden}
+.igh{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:10px 12px}
+.ring{display:inline-block;padding:3px;border-radius:50%;background:#d62976;background-image:-webkit-linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);background-image:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);margin-right:10px}
+.av{display:block;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#efefef;color:#262626;font:bold 20px/38px "Klee One",sans-serif;text-align:center}
+.ign{-webkit-flex:1;flex:1}.ign b{display:block;font-size:17px}.ign small{color:#737373;font-size:13px}
+#igClose{margin:0;min-height:40px;font-size:15px;border-color:#dbdbdb}
+.igm{position:relative;overflow:hidden;background:#000;touch-action:none}
+.igtrack{white-space:nowrap;height:100%;-webkit-transition:-webkit-transform .35s ease;transition:transform .35s ease;font-size:0}
+.igs{display:inline-block;width:100%;height:100%;vertical-align:top;position:relative;background:#000}
+.igs img,.igs video{width:100%;height:100%;object-fit:cover;display:block}
+.igs.page{background:#efefef}.igs.page img{object-fit:contain}
+.ignum{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;border-radius:999px;padding:2px 10px}
+.igbig{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;opacity:0;pointer-events:none;-webkit-transform:scale(.3);transform:scale(.3)}
+.igbig.on{-webkit-animation:igpop .9s ease;animation:igpop .9s ease}
+@-webkit-keyframes igpop{15%{opacity:.95;-webkit-transform:scale(1.15)}30%{-webkit-transform:scale(.95)}70%{opacity:.95;-webkit-transform:scale(1)}100%{opacity:0;-webkit-transform:scale(1)}}
+@keyframes igpop{15%{opacity:.95;transform:scale(1.15)}30%{transform:scale(.95)}70%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.iga{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:6px 6px 0}
+.iga button{border:0;background:none;margin:0;padding:6px;min-height:44px}
+.igdots{-webkit-flex:1;flex:1;text-align:center}
+.igdots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c7c7c7;margin:0 2px}.igdots i.on{background:#0095f6}
+.igsave{margin-left:auto!important}
+#igHeart.on svg path{fill:#ed4956;stroke:#ed4956}
+#igHeart.pop{-webkit-animation:hp .3s;animation:hp .3s}@-webkit-keyframes hp{50%{-webkit-transform:scale(1.3)}}@keyframes hp{50%{transform:scale(1.3)}}
+.igl{padding:0 14px;font-size:16px}
+.igcap{padding:6px 14px;font-size:17px;line-height:1.6;white-space:pre-wrap}
+.igtime{padding:0 14px 14px;color:#737373;font-size:12px}
+.igarw{position:fixed;top:50%;margin:-28px 0 0;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(0,0,0,.2);font:bold 40px/50px sans-serif;color:#262626;padding:0;z-index:71}
+#igPrev{left:12px}#igNext{right:12px}
 #exit{position:fixed;right:12px;top:12px;z-index:5;opacity:.7;margin:0}
 </style>
 </head>
@@ -98,11 +127,14 @@ body.show #tools{display:none}
   <div class="g">
     <label class="btn blue" id="addPhoto">しゃしん・どうがを ふやす<input type="file" id="photo" accept="image/*,video/*"></label>
   </div>
-  <button id="show" class="go">はっぴょう</button>
+  <button id="ig1" class="go">インスタで はっぴょう</button>
+  <button id="show">かみだけ みせる</button>
   <button id="teachB">せんせい よう（ながおし）</button>
   <div id="teach" hidden>
     <button id="tClose" class="go">とじる</button>
     <h2>せんせい よう</h2>
+    <label for="tName">なまえ（インスタの はっぴょうに でます）</label>
+    <input type="text" id="tName" placeholder="なまえ">
     <label for="tTitle">だい</label>
     <input type="text" id="tTitle" placeholder="ふゆやすみの おもいで">
     <label for="tBody">ぶん（かいぎょうで つぎの ぎょうへ）</label>
@@ -121,6 +153,17 @@ body.show #tools{display:none}
   <div id="page"><canvas id="bg" width="1240" height="1754"></canvas><canvas id="ink" width="1240" height="1754" aria-label="てがきで かく かみ"></canvas><div id="swipe" hidden></div><button id="sPrev" class="sarw" aria-label="まえの しゃしん" hidden>&lsaquo;</button><button id="sNext" class="sarw" aria-label="つぎの しゃしん" hidden>&rsaquo;</button><span id="sNum" hidden></span><video id="vbox" playsinline webkit-playsinline controls preload="metadata" hidden></video></div>
 </div>
 <button id="exit" hidden>もどる</button>
+<div id="ig" hidden>
+  <div class="igc" id="igc">
+    <div class="igh"><span class="ring"><span class="av" id="igAv"></span></span><div class="ign"><b id="igName"></b><small>ふゆやすみの おもいで</small></div><button id="igClose">とじる</button></div>
+    <div class="igm" id="igm"><div class="igtrack" id="igTrack"></div><span class="ignum" id="igNum"></span><span class="igbig" id="igBig"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="#fff"><path fill="#fff" d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.9 1.4-1.8 2.8-2.9 4.8-2.9 3.6 0 5.8 3.5 4.5 6.9-1.8 4.5-9.3 9.1-9.3 9.1z"/></svg></span></div>
+    <div class="iga"><button id="igHeart" aria-label="いいね"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.9 1.4-1.8 2.8-2.9 4.8-2.9 3.6 0 5.8 3.5 4.5 6.9-1.8 4.5-9.3 9.1-9.3 9.1z"/></svg></button><button aria-label="コメント" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20.7 16.4A9 9 0 1 0 17.4 20l3.6 1z"/></svg></button><button aria-label="シェア" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M22 3 9.2 10.1M22 3l-7 18-3.8-10.9L2 7.9z"/></svg></button><span class="igdots" id="igDots"></span><button class="igsave" aria-label="ほぞん" tabindex="-1"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M19 21l-7-5-7 5V3h14z"/></svg></button></div>
+    <div class="igl"><b id="igLikes">0</b> いいね！</div>
+    <div class="igcap"><b id="igCapName"></b> <span id="igCap"></span></div>
+    <div class="igtime">ふゆやすみ</div>
+  </div>
+  <button class="igarw" id="igPrev" aria-label="まえ">&lsaquo;</button><button class="igarw" id="igNext" aria-label="つぎ">&rsaquo;</button>
+</div>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-label="1もじずつ かく">
   <div class="ptools">
     <button class="psw" data-c="#1d1a16" style="background:#1d1a16" aria-label="くろ" aria-pressed="true"></button>
@@ -154,7 +197,7 @@ var bg=$('#bg'),ink=$('#ink');
 bg.width=ink.width=Math.round(W*K);bg.height=ink.height=Math.round(H*K);
 var bx=bg.getContext('2d'),ix=ink.getContext('2d');
 bx.setTransform(K,0,0,K,0,0);ix.setTransform(K,0,0,K,0,0);
-var S={cols:10,photos:[],ink:'',title:'',body:'',glyphs:{},ghost:false};
+var S={cols:10,photos:[],ink:'',title:'',body:'',glyphs:{},ghost:false,name:''};
 var gimgs={};
 var color=COLORS[0],width=6,erase=false,undo=[],redo=[],imgs=[],MAXU=8;
 
@@ -165,7 +208,7 @@ function dbGet(cb){var ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'nul
   if(!db)return cb(ls);try{var q=db.transaction('s','readonly').objectStore('s').get('page');q.onsuccess=function(){cb(q.result||ls)};q.onerror=function(){cb(ls)}}catch(e){cb(ls)}}
 var st=null;
 function save(){clearTimeout(st);st=setTimeout(function(){try{S.ink=ink.toDataURL('image/png')}catch(e){}
-  var o={cols:S.cols,photos:S.photos,ink:S.ink,title:S.title,body:S.body,glyphs:S.glyphs,ghost:S.ghost},ok=false;
+  var o={cols:S.cols,photos:S.photos,ink:S.ink,title:S.title,body:S.body,glyphs:S.glyphs,ghost:S.ghost,name:S.name},ok=false;
   if(db){try{db.transaction('s','readwrite').objectStore('s').put(o,'page');ok=true}catch(e){}}
   if(!ok){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}},500)}
 
@@ -313,6 +356,7 @@ function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle')
   for(i=0;i<p;i++)if(S.glyphs[i])G2[i]=S.glyphs[i];
   for(i=0;i<q;i++){var o=old.length-1-i,n=nw.length-1-i;if(S.glyphs[o])G2[n]=S.glyphs[o]}
   S.glyphs=G2;gimgs={};drawBg();syncMoji();save()}
+$('#tName').oninput=function(){S.name=this.value;save()};
 $('#tTitle').oninput=onText;$('#tBody').oninput=onText;
 $('#tTitle').onchange=onText;$('#tBody').onchange=onText;
 $('#tGhost').onchange=function(){S.ghost=this.checked;drawBg();save()};
@@ -398,14 +442,44 @@ $('#sPrev').onclick=function(){slideTo(SI-1,-1)};$('#sNext').onclick=function(){
     sw.addEventListener('mousedown',function(e){down(e.clientX,e.clientY)});sw.addEventListener('mouseup',function(e){up(e.clientX,e.clientY)})}})();
 document.addEventListener('keydown',function(e){if(document.body.className.indexOf('show')<0)return;if(e.keyCode===39)slideTo(SI+1,1);if(e.keyCode===37)slideTo(SI-1,-1)});
 
+/* インスタの ように はっぴょう */
+var igI=0,igN=0,igLikes=0,igUrls=[];
+function pageImage(){var c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;var g=c.getContext('2d');var keep=document.body.className;document.body.className+=' show';drawBg();document.body.className=keep;g.drawImage(bg,0,0);g.drawImage(ink,0,0);drawBg();try{return c.toDataURL('image/jpeg',.9)}catch(e){return''}}
+function igSize(){var c=$('#igc'),w=Math.min(window.innerWidth-24,window.innerHeight-300,640);if(w<260)w=Math.min(window.innerWidth-24,640);c.style.width=w+'px';$('#igm').style.height=w+'px'}
+function igGo(k){if(k<0||k>=igN)return;each($('#igTrack').querySelectorAll('video'),function(v){try{v.pause()}catch(e){}});igI=k;var t='translateX('+(-100*k)+'%)';$('#igTrack').style.webkitTransform=t;$('#igTrack').style.transform=t;
+  $('#igNum').textContent=(k+1)+' / '+igN;$('#igNum').hidden=igN<2;var h='';for(var i=0;i<igN;i++)h+='<i class="'+(i===k?'on':'')+'"></i>';$('#igDots').innerHTML=igN>1?h:'';
+  $('#igPrev').style.visibility=k>0?'visible':'hidden';$('#igNext').style.visibility=k<igN-1?'visible':'hidden'}
+function igOpen(){igUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});igUrls=[];
+  var h='',i,it;for(i=0;i<S.photos.length;i++){it=S.photos[i];if(typeof it==='string')h+='<div class="igs"><img src="'+it+'" alt=""></div>';else{var u=URL.createObjectURL(it.v);igUrls.push(u);h+='<div class="igs"><video src="'+u+'" playsinline webkit-playsinline controls preload="metadata"></video></div>'}}
+  h+='<div class="igs page"><img src="'+pageImage()+'" alt="えにっき"></div>';
+  $('#igTrack').innerHTML=h;igN=S.photos.length+1;igLikes=0;$('#igLikes').textContent='0';$('#igHeart').className='';
+  var nm=S.name||'わたし';$('#igName').textContent=nm;$('#igCapName').textContent=nm;$('#igAv').textContent=chars(nm)[0]||'';
+  $('#igCap').textContent=(S.title?S.title+'\n':'')+S.body;
+  $('#ig').hidden=false;igSize();igGo(0);fan()}
+function like(big){igLikes++;$('#igLikes').textContent=igLikes;var hb=$('#igHeart');hb.className='on';setTimeout(function(){hb.className='on pop'},10);tone(880,0,.12);tone(1320,.1,.25);
+  if(big){var b=$('#igBig');b.className='igbig';setTimeout(function(){b.className='igbig on'},10)}}
+$('#ig1').onclick=igOpen;
+$('#igClose').onclick=function(){each($('#igTrack').querySelectorAll('video'),function(v){try{v.pause()}catch(e){}});$('#ig').hidden=true};
+$('#igPrev').onclick=function(){igGo(igI-1)};$('#igNext').onclick=function(){igGo(igI+1)};
+$('#igHeart').onclick=function(){like(false)};
+(function(){var m=$('#igm'),x0=null,y0=0,lt=0;
+  function down(x,y,tg){if(tg&&tg.tagName==='VIDEO')return;x0=x;y0=y}
+  function up(x,y){if(x0===null)return;var dx=x-x0,dy=y-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){igGo(igI+(dx<0?1:-1));return}
+    if(Math.abs(dx)<10&&Math.abs(dy)<10){var now=Date.now();if(now-lt<350){like(true);lt=0}else lt=now}}
+  if(window.PointerEvent){m.addEventListener('pointerdown',function(e){down(e.clientX,e.clientY,e.target)});m.addEventListener('pointerup',function(e){up(e.clientX,e.clientY)})}
+  else{m.addEventListener('touchstart',function(e){var t=e.changedTouches[0];down(t.clientX,t.clientY,e.target)},false);m.addEventListener('touchend',function(e){var t=e.changedTouches[0];up(t.clientX,t.clientY)},false);m.addEventListener('mousedown',function(e){down(e.clientX,e.clientY,e.target)});m.addEventListener('mouseup',function(e){up(e.clientX,e.clientY)})}})();
+document.addEventListener('keydown',function(e){if($('#ig').hidden)return;if(e.keyCode===39)igGo(igI+1);if(e.keyCode===37)igGo(igI-1)});
+window.addEventListener('resize',function(){if(!$('#ig').hidden)setTimeout(igSize,50)});
+
 /* はっぴょう */
 $('#show').onclick=function(){document.body.className+=' show';$('#exit').hidden=false;$('#swipe').hidden=false;layout();drawBg();var el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;try{if(req){var r=req.call(el);if(r&&r.catch)r.catch(function(){})}}catch(e){}};
 $('#exit').onclick=function(){document.body.className=document.body.className.replace(/\s*show/g,'');$('#exit').hidden=true;$('#swipe').hidden=true;layout();drawBg();try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
 
 /* はじめ */
 layout();buildSeq();drawBg();syncMoji();syncPhoto();
-dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=d.cols;S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost}
-  $('#tTitle').value=S.title;$('#tBody').value=S.body;$('#tGhost').checked=S.ghost;
+dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=d.cols;S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost;S.name=d.name||''}
+  $('#tName').value=S.name;$('#tTitle').value=S.title;$('#tBody').value=S.body;$('#tGhost').checked=S.ghost;
   loadImgs(function(){syncSize();syncPhoto();buildSeq();drawBg();syncMoji();layout();
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBg)}catch(e){}
     if(S.ink){var im=new Image();im.onload=function(){ix.save();ix.setTransform(1,0,0,1,0,0);ix.globalCompositeOperation='source-over';ix.drawImage(im,0,0,ink.width,ink.height);ix.restore()};im.src=S.ink}})})});
