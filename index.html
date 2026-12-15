@@ -133,7 +133,7 @@ body.show #tools{display:none}
   <div id="teach" hidden>
     <button id="tClose" class="go">とじる</button>
     <h2>せんせい よう</h2>
-    <label for="tName">なまえ（インスタの はっぴょうに でます）</label>
+    <label for="tName">なまえ（げんこうようしの 2ぎょうめと インスタに でます）</label>
     <input type="text" id="tName" placeholder="なまえ">
     <label for="tTitle">だい</label>
     <input type="text" id="tTitle" placeholder="ふゆやすみの おもいで">
@@ -188,16 +188,16 @@ function $(s){return document.querySelector(s)}
 function each(list,fn){Array.prototype.forEach.call(list,fn)}
 function chars(t){var a=[],i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF){a.push(t.charAt(i)+t.charAt(i+1));i++}else a.push(t.charAt(i))}return a}
 var W=1240,H=1754,M=70,K=0.7,MAXP=10,SI=0,anim=null;
-var FRAME={x:M,y:M,w:W-2*M,h:720};
-var GRID={x:M,y:M+720+50,w:W-2*M,h:H-(M+720+50)-M};
-var SIZES=[['おおきい',8],['ふつう',10],['ちいさい',12]];
+var FRAME={x:M,y:M,w:W-2*M,h:600};
+var GRID={x:M,y:M+600+50,w:W-2*M,h:H-(M+600+50)-M};
+var SIZES=[['おおきい',10],['ふつう',12],['ちいさい',14]];
 var COLORS=['#1d1a16','#d9312b','#2f6fb5','#3e9a4a','#f28a1d','#8a4fc8'];
 var FONT='"Klee One","Hiragino Mincho ProN","Hiragino Sans",serif';
 var bg=$('#bg'),ink=$('#ink');
 bg.width=ink.width=Math.round(W*K);bg.height=ink.height=Math.round(H*K);
 var bx=bg.getContext('2d'),ix=ink.getContext('2d');
 bx.setTransform(K,0,0,K,0,0);ix.setTransform(K,0,0,K,0,0);
-var S={cols:10,photos:[],ink:'',title:'',body:'',glyphs:{},ghost:false,name:''};
+var S={cols:12,photos:[],ink:'',title:'',body:'',glyphs:{},ghost:false,name:''};
 var gimgs={};
 var color=COLORS[0],width=6,erase=false,undo=[],redo=[],imgs=[],MAXU=8;
 
@@ -222,17 +222,34 @@ function fan(){tone(523,0,.14);tone(659,.12,.14);tone(784,.24,.14);tone(1047,.36
 /* もじの ならび：だい → ほんぶん（たてがき） */
 var SEQ=[];/* {ch, title:bool, col, row} */
 var G={};
-function geom(){var g=GRID,cols=S.cols,cell=g.w/(cols+1.4),tw=cell*1.4,rows=Math.floor(g.h/cell),gh=rows*cell,gy=g.y+(g.h-gh)/2;
-  G={x:g.x,y:gy,w:g.w,cell:cell,tw:tw,rows:rows,gh:gh,cols:cols,tx:g.x+cols*cell,trows:Math.floor((gh-tw*1.5)/cell)};
-  var tl=chars(S.title.replace(/\n/g,'')).length;G.th=tl>G.trows?(gh-tw*1.5)/tl:cell}
-function buildSeq(){geom();SEQ=[];var t=chars(S.title.replace(/\n/g,'')),i,r=0,c=0,b;
-  for(i=0;i<t.length;i++)SEQ.push({ch:t[i],title:true,row:i});
-  b=chars(S.body);
-  for(i=0;i<b.length;i++){if(b[i]==='\n'){if(r>0){c++;r=0}continue}if(r>=G.rows){c++;r=0}if(c>=G.cols)break;SEQ.push({ch:b[i],title:false,col:c,row:r});r++}
+function geom(){var g=GRID,cols=S.cols,cell=g.w/cols,rows=Math.floor((g.h-cell*.45)/cell),gh=rows*cell,gy=g.y+Math.max(0,(g.h-cell*.45-gh)/2);
+  G={x:g.x,y:gy,w:g.w,cell:cell,rows:rows,gh:gh,cols:cols}}
+/* たてがきの すうじは かんすうじに（12→十二、2026→二〇二六） */
+function kan(t){var D='〇一二三四五六七八九';return t.replace(/[0-9０-９]+/g,function(m){var d=[],i,c,o='';for(i=0;i<m.length;i++){c=m.charCodeAt(i);d.push(c>=0xFF10?c-0xFF10:c-48)}
+  if(d.length===2&&d[0]>0)return(d[0]>1?D.charAt(d[0]):'')+'十'+(d[1]?D.charAt(d[1]):'');
+  for(i=0;i<d.length;i++)o+=D.charAt(d[i]);return o})}
+var HANG='、。」』）)';
+/* げんこうようしの つかいかた：1ぎょうめ＝だい（うえを 2マス あける）、2ぎょうめ＝なまえ（したを 1マス あける）、
+   3ぎょうめから ほんぶん（だんらくの はじめは 1マス さげる）、ぎょうの あたまに くる 、。は まえの ぎょうの したへ */
+function buildSeq(){geom();SEQ=[];var R=G.rows,c=0,r=0,i,ch,para=true,
+    t=chars(kan(S.title.replace(/\n/g,''))),nm=chars(kan((S.name||'').replace(/\n/g,''))),b=chars(kan(S.body));
+  function sp(x){return x===' '||x==='\u3000'}
+  function fit(a,room){if(a.length<=room)return a;return a.filter(function(x){return !sp(x)})}
+  function put(a,start,part){r=start;for(var k=0;k<a.length;k++){if(r>=R){c++;r=0}if(c>=G.cols)return;if(!sp(a[k]))SEQ.push({ch:a[k],col:c,row:r,part:part});r++}c++;r=0}
+  t=fit(t,R-2);nm=fit(nm,R-1);
+  if(t.length)put(t,t.length<=R-2?2:Math.max(0,R-t.length),'t');
+  if(nm.length)put(nm,nm.length<=R-1?R-1-nm.length:0,'n');
+  for(i=0;i<b.length;i++){ch=b[i];
+    if(ch==='\n'){if(r>0){c++;r=0}para=true;continue}
+    if(para){para=false;if(ch!==' '&&ch!=='　')r=1}
+    if(r>=R){if(HANG.indexOf(ch)>=0&&c<G.cols){SEQ.push({ch:ch,col:c,row:R,part:'b'});continue}c++;r=0}
+    if(c>=G.cols)break;
+    if(ch===' '||ch==='　'){r++;continue}
+    SEQ.push({ch:ch,col:c,row:r,part:'b'});r++}
 }
 var SMALL='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ',PUNC='、。，．',ROT='ー〜～－—…（）「」()';
-function cellPos(it){if(it.title)return{x:G.tx,y:G.y+G.tw*1.5+it.row*G.th,w:G.tw,h:G.th};return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
-function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=Math.min(p.w,p.h)*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
+function cellPos(it){return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
+function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=G.cell*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
   bx.save();bx.fillStyle=ghost?'#c9ccd2':'#1d1a16';bx.textAlign='center';bx.textBaseline='middle';
   if(PUNC.indexOf(ch)>=0){bx.font='600 '+Math.round(s)+'px '+FONT;bx.fillText(ch,cx+G.cell*.3,cy-G.cell*.3)}
   else if(SMALL.indexOf(ch)>=0){bx.font='600 '+Math.round(s*.78)+'px '+FONT;bx.fillText(ch,cx+G.cell*.12,cy-G.cell*.1)}
@@ -264,10 +281,6 @@ function drawBg(){
   bx.strokeStyle='#d0675a';bx.lineWidth=4;
   for(i=1;i<g.cols;i++){bx.beginPath();bx.moveTo(g.x+i*g.cell,g.y);bx.lineTo(g.x+i*g.cell,g.y+g.gh);bx.stroke()}
   bx.lineWidth=6;bx.strokeRect(g.x,g.y,g.w,g.gh);
-  var tx=g.tx,tw=g.tw;bx.beginPath();bx.moveTo(tx,g.y);bx.lineTo(tx,g.y+g.gh);bx.stroke();bx.lineWidth=2;bx.beginPath();bx.moveTo(tx-8,g.y);bx.lineTo(tx-8,g.y+g.gh);bx.stroke();
-  bx.fillStyle='#c25a4d';bx.font='bold '+Math.round(tw*.42)+'px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';bx.textAlign='center';bx.textBaseline='middle';
-  bx.fillText('だ',tx+tw/2,g.y+tw*.45);bx.fillText('い',tx+tw/2,g.y+tw*.95);bx.textAlign='start';
-  bx.lineWidth=3;bx.beginPath();bx.moveTo(tx+10,g.y+tw*1.35);bx.lineTo(tx+tw-10,g.y+tw*1.35);bx.stroke();
   /* いれた もじ と うすい もじ */
   for(i=0;i<SEQ.length;i++){var gi=glyphOf(i);if(gi){var q=cellPos(SEQ[i]),sz=Math.min(q.w,q.h);bx.drawImage(gi,q.x+(q.w-sz)/2,q.y+(q.h-sz)/2,sz,sz)}else if(S.ghost)drawCh(SEQ[i],true)}
   /* つぎに かく マス */
@@ -350,14 +363,14 @@ longPress($('#teachB'),openTeach);
 longPress($('#nextB'),openTeach,function(){return !countDone()[1]});
 $('#tClose').onclick=function(){try{document.activeElement.blur()}catch(e){}$('#teach').hidden=true;onText();layout()};
 /* ぶんを なおしても、かわらない ところの てがきの もじは そのまま のこす */
-function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle').value;S.body=$('#tBody').value;buildSeq();
+function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle').value;S.body=$('#tBody').value;S.name=$('#tName').value;buildSeq();
   var nw=SEQ.map(function(x){return x.ch}),p=0,q=0,G2={},i;
   while(p<old.length&&p<nw.length&&old[p]===nw[p])p++;
   while(q<old.length-p&&q<nw.length-p&&old[old.length-1-q]===nw[nw.length-1-q])q++;
   for(i=0;i<p;i++)if(S.glyphs[i])G2[i]=S.glyphs[i];
   for(i=0;i<q;i++){var o=old.length-1-i,n=nw.length-1-i;if(S.glyphs[o])G2[n]=S.glyphs[o]}
   S.glyphs=G2;gimgs={};drawBg();syncMoji();save()}
-$('#tName').oninput=function(){S.name=this.value;save()};
+$('#tName').oninput=onText;
 $('#tTitle').oninput=onText;$('#tBody').oninput=onText;
 $('#tTitle').onchange=onText;$('#tBody').onchange=onText;
 $('#tGhost').onchange=function(){S.ghost=this.checked;drawBg();save()};
@@ -479,7 +492,7 @@ $('#exit').onclick=function(){document.body.className=document.body.className.re
 
 /* はじめ */
 layout();buildSeq();drawBg();syncMoji();syncPhoto();
-dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=d.cols;S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost;S.name=d.name||''}
+dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=Math.min(14,Math.max(10,d.cols));S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost;S.name=d.name||''}
   $('#tName').value=S.name;$('#tTitle').value=S.title;$('#tBody').value=S.body;$('#tGhost').checked=S.ghost;
   loadImgs(function(){syncSize();syncPhoto();buildSeq();drawBg();syncMoji();layout();
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBg)}catch(e){}
