@@ -59,9 +59,11 @@ body.show #tools{display:none}
 .ptools{padding:8px 10px 0;background:#fff;border-bottom:2px solid #c9d3e6}
 .psw{border-radius:50%;padding:0;width:46px;height:46px;border-color:#fff}.psw[aria-pressed=true]{border:4px solid #1d1a16;background:inherit}
 #pOk{float:right}
-.pnav{text-align:center;padding:8px 10px 0}.pnav button{min-height:52px;font-size:20px;padding:6px 20px}
+.pnav{text-align:center;padding:8px 10px 6px;border-bottom:2px solid #c9d3e6;margin-bottom:6px}
+#pJump{font-size:14px!important;min-height:44px!important;padding:4px 10px!important}.pnav button{min-height:52px;font-size:20px;padding:6px 20px}
 #pCnt{display:inline-block;min-width:6em;font-size:22px;vertical-align:middle;margin-right:8px}
 #strip{text-align:center;padding:6px 10px 0;max-height:104px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#strip{pointer-events:none}#strip.jump{pointer-events:auto}
 #strip b{display:inline-block;width:42px;height:42px;line-height:38px;margin:0 3px 4px 0;border:2px solid #c9d3e6;border-radius:8px;background:#fff;color:#9aa6bd;font:600 22px/38px "Klee One","Hiragino Mincho ProN",serif;cursor:pointer;vertical-align:top}
 #strip b.done{background:#dceaff;color:#1d1a16}#strip b.now{border:3px solid #d9312b}
 .parea{-webkit-flex:1;flex:1;position:relative;min-height:0}
@@ -131,8 +133,8 @@ body.show #tools{display:none}
     <button id="pCancel">やめる</button>
     <button id="pOk" class="go">かけた！</button>
   </div>
-  <div class="pnav"><button id="pPrev">まえ</button><span id="pCnt"></span><button id="pNext" class="blue">つぎ</button><button id="pClr">この字 けす</button></div>
   <div id="strip"></div>
+  <div class="pnav"><button id="pPrev">まえ</button><span id="pCnt"></span><button id="pNext" class="blue">つぎ</button><button id="pClr">この字 けす</button><button id="pJump" aria-pressed="false">もじを えらぶ（せんせい）</button></div>
   <div class="parea"><div id="pbox"><canvas id="pcv" width="360" height="360"></canvas></div></div>
 </div>
 
@@ -264,10 +266,11 @@ function prevI(i){for(var k=i-1;k>=0;k--)if(!isBlank(SEQ[k].ch))return k;return 
 function nextI(i){for(var k=i+1;k<SEQ.length;k++)if(!isBlank(SEQ[k].ch))return k;return -1}
 function go(i){commitPad();pi=i;loadPad()}
 function openPad(i){if(!SEQ.length)return;pi=i<SEQ.length?i:(prevI(SEQ.length)<0?0:prevI(SEQ.length));$('#pad').hidden=false;padLayout();loadPad()}
-function closePad(keep){if(keep)commitPad();$('#pad').hidden=true;drawBg();syncMoji();var c=countDone();if(keep&&c[0]===c[1]&&c[1])fan()}
+function closePad(keep){$('#strip').className='';$('#pJump').setAttribute('aria-pressed','false');if(keep)commitPad();$('#pad').hidden=true;drawBg();syncMoji();var c=countDone();if(keep&&c[0]===c[1]&&c[1])fan()}
 $('#nextB').onclick=function(){if(!countDone()[1]){$('#teachB').onclick();return}openPad(firstEmpty())};
 $('#pPrev').onclick=function(){var k=prevI(pi);if(k>=0){pon();go(k)}};
 $('#pNext').onclick=function(){var k=nextI(pi);if(k>=0){pon();go(k)}else closePad(true)};
+$('#pJump').onclick=function(){var on=$('#strip').className!=='jump';$('#strip').className=on?'jump':'';this.setAttribute('aria-pressed',on)};
 $('#pOk').onclick=function(){closePad(true)};
 $('#pCancel').onclick=function(){pDirty=false;closePad(false)};
 $('#pClr').onclick=function(){psnap();px.clearRect(0,0,PS,PS);pDirty=true};
