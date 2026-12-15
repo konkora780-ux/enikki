@@ -17,6 +17,7 @@ button,label.btn{-webkit-tap-highlight-color:transparent;-webkit-user-select:non
 button[aria-pressed=true]{background:#0095f6;border-color:#0095f6;color:#fff}
 .sw{border-radius:50%;padding:0;width:46px;height:46px;border-color:#fff}
 .sw[aria-pressed=true]{background:inherit;border:4px solid #1d1a16}
+#tools .sw{width:38px;height:38px;min-width:38px;min-height:38px;margin-right:6px}#thin,#thick,#eraser{padding:6px 9px;margin-right:5px}
 label.btn input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:16px}
 #tools{width:270px;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-flex:none;flex:none;padding-right:6px}
 body.tate #tools{width:auto;overflow:visible}
@@ -104,6 +105,11 @@ body.show #tools{display:none}
 .igarw{position:fixed;top:50%;margin:-28px 0 0;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(0,0,0,.2);font:bold 40px/50px sans-serif;color:#262626;padding:0;z-index:71}
 #igPrev{left:12px}#igNext{right:12px}
 #exit{position:fixed;right:12px;top:12px;z-index:5;opacity:.7;margin:0}
+#out{position:fixed;left:0;top:0;right:0;bottom:0;z-index:75;background:#e9edf3;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;padding:12px}
+#out .ob{max-width:700px;margin:0 auto 10px}#out .ob button{margin:4px 6px}#out .ob p{font-size:15px;line-height:1.6;margin:6px 0;color:#3a4456}
+#outImg{display:block;margin:0 auto;width:100%;max-width:640px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+@page{size:A4 portrait;margin:8mm}
+@media print{body>*{display:none!important}body{background:#fff!important}#out{display:block!important;position:static;padding:0;background:#fff;overflow:visible}#out .ob{display:none!important}#outImg{max-width:none;width:100%;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -131,6 +137,7 @@ body.show #tools{display:none}
   </div>
   <button id="ig1" class="go">インスタで はっぴょう</button>
   <button id="show">かみだけ みせる</button>
+  <button id="outB">A4で いんさつ・ほぞん</button>
   <button id="teachB">せんせい よう（ながおし）</button>
   <div id="teach" hidden>
     <button id="tClose" class="go">とじる</button>
@@ -166,6 +173,7 @@ body.show #tools{display:none}
   </div>
   <button class="igarw" id="igPrev" aria-label="まえ">&lsaquo;</button><button class="igarw" id="igNext" aria-label="つぎ">&rsaquo;</button>
 </div>
+<div id="out" hidden><div class="ob"><button id="oPrint" class="go">いんさつする</button><button id="oClose">とじる</button><p>しゃしんに ほぞんするときは、したの えを ゆびで ながおしして「イメージを保存」（「"写真"に追加」）を おしてください。</p></div><img id="outImg" alt="えにっき"></div>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-label="1もじずつ かく">
   <div class="ptools">
     <button class="psw" data-c="#1d1a16" style="background:#1d1a16" aria-label="くろ" aria-pressed="true"></button>
@@ -483,6 +491,9 @@ function igOpen(){igUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e)
 function like(big){igLikes++;$('#igLikes').textContent=igLikes;var hb=$('#igHeart');hb.className='on';setTimeout(function(){hb.className='on pop'},10);tone(880,0,.12);tone(1320,.1,.25);
   if(big){var b=$('#igBig');b.className='igbig';setTimeout(function(){b.className='igbig on'},10)}}
 $('#ig1').onclick=igOpen;
+$('#outB').onclick=function(){$('#outImg').src=pageImage();$('#out').hidden=false};
+$('#oClose').onclick=function(){$('#out').hidden=true};
+$('#oPrint').onclick=function(){try{window.print()}catch(e){}};
 $('#igClose').onclick=function(){each($('#igTrack').querySelectorAll('video'),function(v){try{v.pause()}catch(e){}});$('#ig').hidden=true};
 $('#igPrev').onclick=function(){igGo(igI-1)};$('#igNext').onclick=function(){igGo(igI+1)};
 $('#igHeart').onclick=function(){like(false)};
