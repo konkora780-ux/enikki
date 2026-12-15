@@ -591,5 +591,7 @@ dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=Math.min(14,Math.max(
     if(S.ink){var im=new Image();im.onload=function(){ix.save();ix.setTransform(1,0,0,1,0,0);ix.globalCompositeOperation='source-over';ix.drawImage(im,0,0,ink.width,ink.height);ix.restore()};im.src=S.ink}})})});
 })();
 </script>
+<div id="upd" class="noprint" style="position:fixed;right:6px;bottom:4px;z-index:10;font-size:11px;color:#8a8f99;background:rgba(255,255,255,.7);padding:1px 6px;border-radius:6px;pointer-events:none">こうしん</div>
+<script>(function(){var d=new Date(document.lastModified),p=function(n){return(n<10?"0":"")+n};if(!isNaN(d))document.getElementById("upd").textContent="こうしん "+d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes())})()</script>
 </body>
 </html>
