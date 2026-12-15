@@ -542,13 +542,27 @@ function hwTasks(){var r=hwHome.r,h='<h2>どの しゅくだいに だす？</h2
   for(i=0;i<list.length;i++){t=list[i];n=0;for(var j=0;j<r.subs.length;j++)if(r.subs[j].taskId===t.id)n++;h+='<button class="stask" data-t="'+i+'"><b>'+hwEsc(t.title)+'</b>'+(n?'<span class="sdone">✓ だした</span>':'<span class="syet">まだ</span>')+'</button>'}
   hwBox(h+'<p><button id="hwX">やめる</button></p>');$('#hwX').onclick=hwClose;
   each($('#sendBox').querySelectorAll('[data-t]'),function(b){b.onclick=function(){hwConfirm(list[+b.getAttribute('data-t')])}})}
-function hwConfirm(t){hwBox('<h2>「'+hwEsc(t.title)+'」に だすよ</h2><p><img src="'+hwImg+'" alt="えにっき"></p><button class="sbig" id="hwGo">だす</button><p><button id="hwBack">えらびなおす</button></p>');
-  $('#hwBack').onclick=hwTasks;
-  $('#hwGo').onclick=function(){var b=this;b.disabled=true;b.textContent='おくっています…';
-    var fail=function(m){b.disabled=false;b.textContent='だす';var e=document.createElement('div');e.className='smsg';e.textContent='おくれませんでした：'+m;b.parentNode.insertBefore(e,b)};
+function hwPad2(n){return(n<10?'0':'')+n}
+function hwUpload(name,file,ok,ng){var x=new XMLHttpRequest();x.open('POST',HW.url.replace('/rest/v1/rpc/hw_','/storage/v1/object/hw-media/')+name,true);x.setRequestHeader('apikey',HW.key);x.setRequestHeader('Content-Type',file.type||'video/mp4');
+  x.onload=function(){if(x.status>=200&&x.status<300)ok();else{var j=null;try{j=JSON.parse(x.responseText)}catch(e){}ng((j&&j.message)||('どうがを おくれませんでした（'+x.status+'）'))}};x.onerror=function(){ng('つながりませんでした。ネットを たしかめてね')};x.send(file)}
+function hwConfirm(t){var np=0,nv=0,big=false,i,it;for(i=0;i<S.photos.length;i++){it=S.photos[i];if(typeof it==='string')np++;else{nv++;if(it.v&&it.v.size>50*1024*1024)big=true}}
+  var what=[];if(np)what.push('しゃしん '+np+'まい');if(nv)what.push('どうが '+nv+'こ');what.push('えにっき');
+  hwBox('<h2>「'+hwEsc(t.title)+'」に だすよ</h2><p><img src="'+hwImg+'" alt="えにっき"></p><p>'+hwEsc(what.join('・'))+' を おくります</p>'+(big?'<div class="smsg">ながすぎる どうがが あるよ。10びょうくらいの どうがに してね。</div>':'<button class="sbig" id="hwGo">だす</button>')+'<p><button id="hwBack">えらびなおす</button></p>');
+  $('#hwBack').onclick=hwTasks;if(big)return;
+  $('#hwGo').onclick=function(){var b=this;b.disabled=true;
+    var fail=function(m){b.disabled=false;b.textContent='もういちど だす';var e=document.createElement('div');e.className='smsg';e.textContent='おくれませんでした：'+m;b.parentNode.insertBefore(e,b)};
+    var items=S.photos.slice(),total=items.length+1;
+    b.textContent='おくっています…';
     hwCall('submit',{p_pin:hwHome.pin,p_task:t.id,p_comment:(S.title||'')},function(sub){
-      hwCall('add_photo',{p_pin:hwHome.pin,p_sub:sub,p_name:'enikki.jpg',p_type:'image/jpeg',p_data:hwImg.split(',')[1]},function(){
-        tone(660,0,.12);tone(990,.12,.3);hwBox('<h2 style="color:#178a52">ていしゅつ できたよ！</h2><p>「'+hwEsc(t.title)+'」を だしました。<br>よく がんばったね。</p><button class="sbig" id="hwOk" style="background:#178a52;border-color:#178a52">とじる</button>');$('#hwOk').onclick=hwClose},fail)},fail)}}
+      var k=0;
+      function next(){b.textContent='おくっています（'+Math.min(k+1,total)+'/'+total+'）';
+        if(k<items.length){var it=items[k],n=hwPad2(k+1);k++;
+          if(typeof it==='string')hwCall('add_photo',{p_pin:hwHome.pin,p_sub:sub,p_name:n+'_photo.jpg',p_type:'image/jpeg',p_data:it.split(',')[1]},next,fail);
+          else{var ext=(/quicktime/.test(it.v.type)||/\.mov$/i.test(it.v.name||''))?'mov':((it.v.name||'').split('.').pop().toLowerCase()||'mp4');if(!/^[a-z0-9]{2,4}$/.test(ext))ext='mp4';hwUpload(sub+'/'+n+'.'+ext,it.v,next,fail)}
+          return}
+        hwCall('add_photo',{p_pin:hwHome.pin,p_sub:sub,p_name:'99_enikki.jpg',p_type:'image/jpeg',p_data:hwImg.split(',')[1]},function(){
+          tone(660,0,.12);tone(990,.12,.3);hwBox('<h2 style="color:#178a52">ていしゅつ できたよ！</h2><p>「'+hwEsc(t.title)+'」を だしました。<br>よく がんばったね。</p><button class="sbig" id="hwOk" style="background:#178a52;border-color:#178a52">とじる</button>');$('#hwOk').onclick=hwClose},fail)}
+      next()},fail)}}
 $('#sendB').onclick=hwStart;
 
 /* はっぴょう */
