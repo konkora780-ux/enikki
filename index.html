@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>てがき えにっき</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#d9dde3;color:#1d1a16;font:bold 16px/1.4 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;padding:10px;display:-webkit-box;display:-webkit-flex;display:flex}
+body.tate{-webkit-flex-direction:column;flex-direction:column}
+button,label.btn{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;border:2px solid #c4c9d1;border-radius:14px;min-height:46px;min-width:46px;padding:6px 12px;margin:0 8px 8px 0;font:inherit;background:#fff;color:#1d1a16;display:inline-block;vertical-align:middle;position:relative;overflow:hidden;-webkit-appearance:none}
+button[aria-pressed=true]{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+.sw{border-radius:50%;padding:0;width:46px;height:46px;border-color:#fff}
+.sw[aria-pressed=true]{background:inherit;border:4px solid #1d1a16}
+label.btn input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:16px}
+#tools{width:270px;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-flex:none;flex:none;padding-right:6px}
+body.tate #tools{width:auto;overflow:visible}
+#tools h1{font-size:20px;margin:0 0 6px}
+#tools small{display:block;color:#5a5f68;margin:2px 0 4px}
+body.tate #tools small{display:inline-block;margin-right:6px}
+body.tate #tools .g{display:inline}
+.go{background:#d9312b;border-color:#9b1a16;color:#fff}
+.blue{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+#stage{-webkit-flex:1;flex:1;position:relative;min-height:0;min-width:0}
+#page{position:absolute;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+#page canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#ink{touch-action:none;-ms-touch-action:none}
+body.show #tools{display:none}
+#moji{background:#fff7d6;border-radius:16px;padding:10px 10px 2px;margin:0 0 10px}
+#nextB{display:block;width:100%;margin:0 0 8px;min-height:72px;font-size:22px;background:#d9312b;border-color:#9b1a16;color:#fff}
+#nextB b{font:600 40px/1 "Klee One","Hiragino Mincho ProN",serif;background:#fff;color:#1d1a16;border-radius:10px;padding:2px 10px;margin-left:8px;display:inline-block;vertical-align:middle}
+#cands button{font:600 34px/1 "Klee One","Hiragino Mincho ProN",serif;min-width:70px;min-height:70px}
+.shake{-webkit-animation:sh .4s;animation:sh .4s}
+@-webkit-keyframes sh{25%{-webkit-transform:translateX(-6px)}75%{-webkit-transform:translateX(6px)}}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#teach{background:#eef3fa;border-radius:16px;padding:10px;margin:0 0 10px}
+#teach textarea,#teach input[type=text]{display:block;width:100%;font:600 20px/1.5 "Klee One","Hiragino Mincho ProN",serif;border:2px solid #c4c9d1;border-radius:10px;padding:6px 8px;margin:0 0 8px;background:#fff;color:#1d1a16;-webkit-appearance:none}
+#teach textarea{height:120px}
+#teach label{display:block;margin:0 0 4px}
+#teach label.chk{display:flex;display:-webkit-flex;-webkit-align-items:center;align-items:center;min-height:44px}
+#teach input[type=checkbox]{width:26px;height:26px;margin:0 8px 0 0}
+#pcount{color:#5a5f68;font-size:14px}
+#pad{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:#e9eef7;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.ptools{padding:8px 10px 0;background:#fff;border-bottom:2px solid #c9d3e6}
+.psw{border-radius:50%;padding:0;width:46px;height:46px;border-color:#fff}.psw[aria-pressed=true]{border:4px solid #1d1a16;background:inherit}
+#pOk{float:right}
+.pnav{text-align:center;padding:8px 10px 0}.pnav button{min-height:52px;font-size:20px;padding:6px 20px}
+#pCnt{display:inline-block;min-width:6em;font-size:22px;vertical-align:middle;margin-right:8px}
+#strip{text-align:center;padding:6px 10px 0;max-height:104px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#strip b{display:inline-block;width:42px;height:42px;line-height:38px;margin:0 3px 4px 0;border:2px solid #c9d3e6;border-radius:8px;background:#fff;color:#9aa6bd;font:600 22px/38px "Klee One","Hiragino Mincho ProN",serif;cursor:pointer;vertical-align:top}
+#strip b.done{background:#dceaff;color:#1d1a16}#strip b.now{border:3px solid #d9312b}
+.parea{-webkit-flex:1;flex:1;position:relative;min-height:0}
+#pbox{position:absolute;background:#fff;border:3px solid #8fb3e6;border-radius:12px;overflow:hidden}
+#pcv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#thumbs .th{position:relative;display:inline-block;width:76px;height:76px;margin:0 8px 8px 0;border-radius:10px;overflow:hidden;border:2px solid #c4c9d1;vertical-align:top}
+#thumbs .th img{width:100%;height:100%;object-fit:cover}
+#thumbs .th button{position:absolute;right:2px;top:2px;min-height:30px;min-width:30px;padding:0 6px;margin:0;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-size:14px}
+#exit{position:fixed;right:12px;top:12px;z-index:5;opacity:.7;margin:0}
+</style>
+</head>
+<body>
+<div id="tools">
+  <h1>てがき えにっき</h1>
+  <div id="moji">
+    <small>もじを かく <span id="prog"></span></small>
+    <button id="nextB">1もじずつ かく<b id="nextCh"></b></button>
+  </div>
+  <small>ペン</small>
+  <div class="g" id="sws"></div>
+  <div class="g">
+    <button id="thin" aria-pressed="true">ほそい</button>
+    <button id="thick" aria-pressed="false">ふとい</button>
+    <button id="eraser" aria-pressed="false">けしゴム</button>
+  </div>
+  <div class="g">
+    <button id="undo">もどす</button>
+    <button id="redo">すすむ</button>
+  </div>
+  <small>しゃしん・え <span id="pcount"></span></small>
+  <div class="g" id="thumbs"></div>
+  <div class="g">
+    <label class="btn blue" id="addPhoto">しゃしんを ふやす<input type="file" id="photo" accept="image/*"></label>
+  </div>
+  <button id="show" class="go">はっぴょう</button>
+  <button id="teachB">せんせい よう</button>
+  <div id="teach" hidden>
+    <label for="tTitle">だい</label>
+    <input type="text" id="tTitle" placeholder="ふゆやすみの おもいで">
+    <label for="tBody">ぶん（かいぎょうで つぎの ぎょうへ）</label>
+    <textarea id="tBody"></textarea>
+    <label class="chk"><input type="checkbox" id="tGhost">かみにも おてほんを うすく みせる</label>
+    <small>マスの おおきさ</small>
+    <div class="g" id="sizes"></div>
+    <div class="g">
+      <button id="allOut">かいた もじを ぜんぶ けす</button>
+      <button id="wipe">てがきを けす</button>
+      <button id="newp">あたらしい かみ</button>
+    </div>
+  </div>
+</div>
+<div id="stage">
+  <div id="page"><canvas id="bg" width="1240" height="1754"></canvas><canvas id="ink" width="1240" height="1754" aria-label="てがきで かく かみ"></canvas></div>
+</div>
+<button id="exit" hidden>もどる</button>
+<div id="pad" hidden role="dialog" aria-modal="true" aria-label="1もじずつ かく">
+  <div class="ptools">
+    <button class="psw" data-c="#1d1a16" style="background:#1d1a16" aria-label="くろ" aria-pressed="true"></button>
+    <button class="psw" data-c="#d9312b" style="background:#d9312b" aria-label="あか" aria-pressed="false"></button>
+    <button class="psw" data-c="#2f6fb5" style="background:#2f6fb5" aria-label="あお" aria-pressed="false"></button>
+    <button id="pThin" aria-pressed="false">ほそい</button><button id="pMid" aria-pressed="true">ふつう</button><button id="pThick" aria-pressed="false">ふとい</button>
+    <button id="pEr" aria-pressed="false">けしゴム</button>
+    <button id="pGd" aria-pressed="true">おてほん</button>
+    <button id="pUndo">ひとつ もどす</button>
+    <button id="pCancel">やめる</button>
+    <button id="pOk" class="go">かけた！</button>
+  </div>
+  <div class="pnav"><button id="pPrev">まえ</button><span id="pCnt"></span><button id="pNext" class="blue">つぎ</button><button id="pClr">この字 けす</button></div>
+  <div id="strip"></div>
+  <div class="parea"><div id="pbox"><canvas id="pcv" width="360" height="360"></canvas></div></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(s){return document.querySelector(s)}
+function each(list,fn){Array.prototype.forEach.call(list,fn)}
+function chars(t){var a=[],i,c;for(i=0;i<t.length;i++){c=t.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF){a.push(t.charAt(i)+t.charAt(i+1));i++}else a.push(t.charAt(i))}return a}
+var W=1240,H=1754,M=70,K=0.7,MAXP=4;
+var FRAME={x:M,y:M,w:W-2*M,h:720};
+var GRID={x:M,y:M+720+50,w:W-2*M,h:H-(M+720+50)-M};
+var SIZES=[['おおきい',8],['ふつう',10],['ちいさい',12]];
+var COLORS=['#1d1a16','#d9312b','#2f6fb5','#3e9a4a','#f28a1d','#8a4fc8'];
+var FONT='"Klee One","Hiragino Mincho ProN","Hiragino Sans",serif';
+var bg=$('#bg'),ink=$('#ink');
+bg.width=ink.width=Math.round(W*K);bg.height=ink.height=Math.round(H*K);
+var bx=bg.getContext('2d'),ix=ink.getContext('2d');
+bx.setTransform(K,0,0,K,0,0);ix.setTransform(K,0,0,K,0,0);
+var S={cols:10,photos:[],ink:'',title:'',body:'',glyphs:{},ghost:false};
+var gimgs={};
+var color=COLORS[0],width=6,erase=false,undo=[],redo=[],imgs=[],MAXU=8;
+
+/* ほぞん（この iPad の なかだけ） */
+var db=null,KEY='tegaki-enikki';
+function dbOpen(cb){try{if(!window.indexedDB)return cb();var q=indexedDB.open(KEY,1);q.onupgradeneeded=function(){q.result.createObjectStore('s')};q.onsuccess=function(){db=q.result;cb()};q.onerror=function(){cb()}}catch(e){cb()}}
+function dbGet(cb){var ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!db)return cb(ls);try{var q=db.transaction('s','readonly').objectStore('s').get('page');q.onsuccess=function(){cb(q.result||ls)};q.onerror=function(){cb(ls)}}catch(e){cb(ls)}}
+var st=null;
+function save(){clearTimeout(st);st=setTimeout(function(){try{S.ink=ink.toDataURL('image/png')}catch(e){}
+  var o={cols:S.cols,photos:S.photos,ink:S.ink,title:S.title,body:S.body,glyphs:S.glyphs,ghost:S.ghost},ok=false;
+  if(db){try{db.transaction('s','readwrite').objectStore('s').put(o,'page');ok=true}catch(e){}}
+  if(!ok){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}},500)}
+
+/* おと */
+var AC=null;
+function tone(f,t0,d,f2,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&AC.resume)AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function pon(){tone(520,0,.16,900)}
+function boo(){tone(300,0,.25,200,.1)}
+function fan(){tone(523,0,.14);tone(659,.12,.14);tone(784,.24,.14);tone(1047,.36,.6)}
+
+/* もじの ならび：だい → ほんぶん（たてがき） */
+var SEQ=[];/* {ch, title:bool, col, row} */
+var G={};
+function geom(){var g=GRID,cols=S.cols,cell=g.w/(cols+1.4),tw=cell*1.4,rows=Math.floor(g.h/cell),gh=rows*cell,gy=g.y+(g.h-gh)/2;
+  G={x:g.x,y:gy,w:g.w,cell:cell,tw:tw,rows:rows,gh:gh,cols:cols,tx:g.x+cols*cell,trows:Math.floor((gh-tw*1.5)/cell)}}
+function buildSeq(){geom();SEQ=[];var t=chars(S.title.replace(/\n/g,'')),i,r=0,c=0,b;
+  for(i=0;i<t.length&&i<G.trows;i++)SEQ.push({ch:t[i],title:true,row:i});
+  b=chars(S.body);
+  for(i=0;i<b.length;i++){if(b[i]==='\n'){if(r>0){c++;r=0}continue}if(r>=G.rows){c++;r=0}if(c>=G.cols)break;SEQ.push({ch:b[i],title:false,col:c,row:r});r++}
+}
+var SMALL='ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ',PUNC='、。，．',ROT='ー〜～－—…（）「」()';
+function cellPos(it){if(it.title)return{x:G.tx,y:G.y+G.tw*1.5+it.row*G.cell,w:G.tw,h:G.cell};return{x:G.x+(G.cols-1-it.col)*G.cell,y:G.y+it.row*G.cell,w:G.cell,h:G.cell}}
+function drawCh(it,ghost){var p=cellPos(it),ch=it.ch,s=G.cell*.74,cx=p.x+p.w/2,cy=p.y+p.h/2;if(ch===' '||ch==='　')return;
+  bx.save();bx.fillStyle=ghost?'#c9ccd2':'#1d1a16';bx.textAlign='center';bx.textBaseline='middle';
+  if(PUNC.indexOf(ch)>=0){bx.font='600 '+Math.round(s)+'px '+FONT;bx.fillText(ch,cx+G.cell*.3,cy-G.cell*.3)}
+  else if(SMALL.indexOf(ch)>=0){bx.font='600 '+Math.round(s*.78)+'px '+FONT;bx.fillText(ch,cx+G.cell*.12,cy-G.cell*.1)}
+  else if(ROT.indexOf(ch)>=0){bx.translate(cx,cy);bx.rotate(Math.PI/2);bx.font='600 '+Math.round(s)+'px '+FONT;bx.fillText(ch,0,0)}
+  else{bx.font='600 '+Math.round(s)+'px '+FONT;bx.fillText(ch,cx,cy)}
+  bx.restore()}
+
+/* しゃしんの ならべかた（1〜4まい） */
+function rects(n,f){var g=12,hw=(f.w-g)/2,hh=(f.h-g)/2;
+  if(n===1)return[f];
+  if(n===2)return[{x:f.x,y:f.y,w:hw,h:f.h},{x:f.x+hw+g,y:f.y,w:hw,h:f.h}];
+  if(n===3)return[{x:f.x,y:f.y,w:hw,h:f.h},{x:f.x+hw+g,y:f.y,w:hw,h:hh},{x:f.x+hw+g,y:f.y+hh+g,w:hw,h:hh}];
+  return[{x:f.x,y:f.y,w:hw,h:hh},{x:f.x+hw+g,y:f.y,w:hw,h:hh},{x:f.x,y:f.y+hh+g,w:hw,h:hh},{x:f.x+hw+g,y:f.y+hh+g,w:hw,h:hh}]}
+
+/* かみ */
+function drawBg(){
+  bx.fillStyle='#fff';bx.fillRect(0,0,W,H);
+  var f=FRAME,R=rects(imgs.length,f),i;
+  for(i=0;i<imgs.length;i++){var im=imgs[i],r=R[i];if(!im)continue;var s=Math.max(r.w/im.width,r.h/im.height),w=im.width*s,h=im.height*s;bx.save();bx.beginPath();bx.rect(r.x,r.y,r.w,r.h);bx.clip();bx.drawImage(im,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);bx.restore()}
+  bx.strokeStyle='#8a8f98';bx.lineWidth=5;bx.strokeRect(f.x,f.y,f.w,f.h);
+  geom();var g=G,bw=g.cols*g.cell;
+  bx.strokeStyle='#e7a59c';bx.lineWidth=2;
+  for(i=1;i<g.rows;i++){bx.beginPath();bx.moveTo(g.x,g.y+i*g.cell);bx.lineTo(g.x+bw,g.y+i*g.cell);bx.stroke()}
+  bx.strokeStyle='#d0675a';bx.lineWidth=4;
+  for(i=1;i<g.cols;i++){bx.beginPath();bx.moveTo(g.x+i*g.cell,g.y);bx.lineTo(g.x+i*g.cell,g.y+g.gh);bx.stroke()}
+  bx.lineWidth=6;bx.strokeRect(g.x,g.y,g.w,g.gh);
+  var tx=g.tx,tw=g.tw;bx.beginPath();bx.moveTo(tx,g.y);bx.lineTo(tx,g.y+g.gh);bx.stroke();bx.lineWidth=2;bx.beginPath();bx.moveTo(tx-8,g.y);bx.lineTo(tx-8,g.y+g.gh);bx.stroke();
+  bx.fillStyle='#c25a4d';bx.font='bold '+Math.round(tw*.42)+'px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';bx.textAlign='center';bx.textBaseline='middle';
+  bx.fillText('だ',tx+tw/2,g.y+tw*.45);bx.fillText('い',tx+tw/2,g.y+tw*.95);bx.textAlign='start';
+  bx.lineWidth=3;bx.beginPath();bx.moveTo(tx+10,g.y+tw*1.35);bx.lineTo(tx+tw-10,g.y+tw*1.35);bx.stroke();
+  /* いれた もじ と うすい もじ */
+  for(i=0;i<SEQ.length;i++){var gi=glyphOf(i);if(gi){var q=cellPos(SEQ[i]),sz=Math.min(q.w,q.h);bx.drawImage(gi,q.x+(q.w-sz)/2,q.y+(q.h-sz)/2,sz,sz)}else if(S.ghost)drawCh(SEQ[i],true)}
+  /* つぎに かく マス */
+  var nx=firstEmpty();if(nx<SEQ.length&&document.body.className.indexOf('show')<0){var p=cellPos(SEQ[nx]);bx.fillStyle='rgba(255,201,40,.35)';bx.fillRect(p.x+3,p.y+3,p.w-6,p.h-6)}
+}
+
+/* もじ：1もじずつ てがきで かく（おてほん つき） */
+function isBlank(ch){return ch===' '||ch==='　'}
+function glyphOf(i){var g=S.glyphs[i];if(!g||!SEQ[i]||g.c!==SEQ[i].ch)return null;var im=gimgs[i];if(im&&im.src===g.src&&im.complete)return im;if(!im||im.src!==g.src){im=new Image();im.onload=function(){drawBg()};im.src=g.src;gimgs[i]=im}return null}
+function written(i){var g=S.glyphs[i];return !!(g&&SEQ[i]&&g.c===SEQ[i].ch)}
+function firstEmpty(){for(var i=0;i<SEQ.length;i++)if(!isBlank(SEQ[i].ch)&&!written(i))return i;return SEQ.length}
+function countDone(){var n=0,t=0;for(var i=0;i<SEQ.length;i++){if(isBlank(SEQ[i].ch))continue;t++;if(written(i))n++}return[n,t]}
+function syncMoji(){var c=countDone(),nx=firstEmpty();
+  $('#prog').textContent=c[1]?(c[0]+' / '+c[1]+' もじ'):'';
+  if(!c[1]){$('#nextB').firstChild.nodeValue='せんせいが もじを いれてね';$('#nextCh').hidden=true;$('#nextB').disabled=true;return}
+  $('#nextB').disabled=false;
+  if(nx>=SEQ.length){$('#nextB').firstChild.nodeValue='できあがり！ なおす';$('#nextCh').hidden=true;return}
+  $('#nextB').firstChild.nodeValue='1もじずつ かく';$('#nextCh').hidden=false;$('#nextCh').textContent=SEQ[nx].ch}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* かく まど */
+var pcv=$('#pcv'),px=pcv.getContext('2d'),PS=360,pi=0,pundo=[],pColor='#1d1a16',pW=16,pEr=false,pGuide=true,pDirty=false;
+var PW={pThin:9,pMid:16,pThick:26};
+function padLayout(){var a=$('.parea'),aw=a.clientWidth-24,ah=a.clientHeight-24,sz=Math.max(120,Math.min(aw,ah));var b=$('#pbox');b.style.width=sz+'px';b.style.height=sz+'px';b.style.left=(a.clientWidth-sz)/2+'px';b.style.top=(a.clientHeight-sz)/2+'px'}
+function drawGuide(){var b=$('#pbox');var ch=SEQ[pi]?SEQ[pi].ch:'';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0V100M0 50H100" stroke="#dfe6f1" stroke-width=".8" stroke-dasharray="3 3"/>';
+  if(pGuide&&ch&&!isBlank(ch)){var x=50,y=55,fs=78,rot='';if(PUNC.indexOf(ch)>=0){x=80;y=26}else if(SMALL.indexOf(ch)>=0){fs=60;x=56;y=50}else if(ROT.indexOf(ch)>=0){rot=' transform="rotate(90 50 50)"'}
+    svg+='<text x="'+x+'" y="'+y+'" font-size="'+fs+'" text-anchor="middle" dominant-baseline="middle" fill="#d3d8e0" font-family="Klee One,Hiragino Mincho ProN,serif" font-weight="600"'+rot+'>'+esc(ch)+'</text>'}
+  svg+='</svg>';b.style.background='#fff url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'") center/100% 100% no-repeat'}
+function strip(){var h='',i;for(i=0;i<SEQ.length;i++){if(isBlank(SEQ[i].ch))continue;h+='<b data-i="'+i+'" class="'+(written(i)?'done':'')+(i===pi?' now':'')+'">'+esc(SEQ[i].ch)+'</b>'}$('#strip').innerHTML=h;
+  each($('#strip').querySelectorAll('b'),function(b){b.onclick=function(){go(+b.getAttribute('data-i'))}});
+  var c=countDone(),k=0;for(i=0;i<=pi&&i<SEQ.length;i++)if(!isBlank(SEQ[i].ch))k++;$('#pCnt').textContent=k+' / '+c[1];
+  var nb=$('#strip').querySelector('.now');if(nb&&nb.scrollIntoView)try{nb.scrollIntoView(false)}catch(e){}}
+function loadPad(){px.setTransform(1,0,0,1,0,0);px.globalCompositeOperation='source-over';px.clearRect(0,0,PS,PS);pundo=[];pDirty=false;
+  if(written(pi)){var im=new Image();im.onload=function(){px.drawImage(im,0,0,PS,PS)};im.src=S.glyphs[pi].src}
+  drawGuide();strip();$('#pPrev').disabled=prevI(pi)<0;$('#pNext').textContent=nextI(pi)<0?'さいご':'つぎ'}
+function commitPad(){if(!pDirty)return;var blank=true;try{var d=px.getImageData(0,0,PS,PS).data;for(var i=3;i<d.length;i+=16)if(d[i]>0){blank=false;break}}catch(e){blank=false}
+  if(blank)delete S.glyphs[pi];else S.glyphs[pi]={c:SEQ[pi].ch,src:pcv.toDataURL('image/png')};pDirty=false;save()}
+function prevI(i){for(var k=i-1;k>=0;k--)if(!isBlank(SEQ[k].ch))return k;return -1}
+function nextI(i){for(var k=i+1;k<SEQ.length;k++)if(!isBlank(SEQ[k].ch))return k;return -1}
+function go(i){commitPad();pi=i;loadPad()}
+function openPad(i){if(!SEQ.length)return;pi=i<SEQ.length?i:(prevI(SEQ.length)<0?0:prevI(SEQ.length));$('#pad').hidden=false;padLayout();loadPad()}
+function closePad(keep){if(keep)commitPad();$('#pad').hidden=true;drawBg();syncMoji();var c=countDone();if(keep&&c[0]===c[1]&&c[1])fan()}
+$('#nextB').onclick=function(){openPad(firstEmpty())};
+$('#pPrev').onclick=function(){var k=prevI(pi);if(k>=0){pon();go(k)}};
+$('#pNext').onclick=function(){var k=nextI(pi);if(k>=0){pon();go(k)}else closePad(true)};
+$('#pOk').onclick=function(){closePad(true)};
+$('#pCancel').onclick=function(){pDirty=false;closePad(false)};
+$('#pClr').onclick=function(){psnap();px.clearRect(0,0,PS,PS);pDirty=true};
+$('#pUndo').onclick=function(){var d=pundo.pop();if(d){px.putImageData(d,0,0);pDirty=true}};
+$('#pGd').onclick=function(){pGuide=!pGuide;this.setAttribute('aria-pressed',pGuide);drawGuide()};
+function psync(){each($('#pad').querySelectorAll('.psw'),function(b){b.setAttribute('aria-pressed',!pEr&&b.getAttribute('data-c')===pColor)});for(var k in PW)$('#'+k).setAttribute('aria-pressed',!pEr&&PW[k]===pW);$('#pEr').setAttribute('aria-pressed',pEr)}
+each($('#pad').querySelectorAll('.psw'),function(b){b.onclick=function(){pColor=b.getAttribute('data-c');pEr=false;psync()}});
+['pThin','pMid','pThick'].forEach(function(k){$('#'+k).onclick=function(){pW=PW[k];pEr=false;psync()}});
+$('#pEr').onclick=function(){pEr=true;psync()};
+function psnap(){try{pundo.push(px.getImageData(0,0,PS,PS));if(pundo.length>15)pundo.shift()}catch(e){}}
+bindDraw(pcv,PS,PS,function(p){psnap();px.globalCompositeOperation=pEr?'destination-out':'source-over';px.strokeStyle=pColor;px.fillStyle=pEr?'#000':pColor;px.lineWidth=pEr?40:pW;px.lineCap='round';px.lineJoin='round';px.beginPath();px.arc(p[0],p[1],px.lineWidth/2,0,Math.PI*2);px.fill();pDirty=true},
+  function(a,b,m,mid){px.beginPath();px.moveTo(mid[0],mid[1]);px.quadraticCurveTo(a[0],a[1],m[0],m[1]);px.stroke()},function(){});
+
+$('#allOut').onclick=function(){S.glyphs={};gimgs={};drawBg();syncMoji();save()};
+$('#teachB').onclick=function(){var t=$('#teach');t.hidden=!t.hidden;$('#teachB').setAttribute('aria-pressed',!t.hidden)};
+function onText(){S.title=$('#tTitle').value;S.body=$('#tBody').value;buildSeq();drawBg();syncMoji();save()}
+$('#tTitle').oninput=onText;$('#tBody').oninput=onText;
+$('#tGhost').onchange=function(){S.ghost=this.checked;drawBg();save()};
+
+/* かみの おおきさを がめんに あわせる */
+function layout(){
+  document.body.className=(window.innerHeight>window.innerWidth?'tate':'')+(document.body.className.indexOf('show')>=0?' show':'');
+  var st=$('#stage'),aw=st.clientWidth,ah=st.clientHeight,r=W/H,w=aw,h=w/r;if(h>ah){h=ah;w=h*r}
+  var p=$('#page');p.style.width=w+'px';p.style.height=h+'px';p.style.left=(aw-w)/2+'px';p.style.top=(ah-h)/2+'px'}
+window.addEventListener('resize',function(){setTimeout(function(){layout();if(!$('#pad').hidden)padLayout()},50)});
+window.addEventListener('orientationchange',function(){setTimeout(function(){layout();if(!$('#pad').hidden)padLayout()},300)});
+
+/* てがき */
+function snap(){try{undo.push(ix.getImageData(0,0,ink.width,ink.height));if(undo.length>MAXU)undo.shift();redo=[]}catch(e){}}
+var penSeen=false;
+function bindDraw(cv,VW,VH,onStart,onSeg,onEnd){
+  var last=null,mid=null,cur=null;
+  function pt(x,y){var r=cv.getBoundingClientRect();return[(x-r.left)*VW/r.width,(y-r.top)*VH/r.height]}
+  function start(p){onStart(p);last=mid=p}
+  function move(p){var m=[(last[0]+p[0])/2,(last[1]+p[1])/2];onSeg(last,p,m,mid);last=p;mid=m}
+  function end(){if(last){last=null;cur=null;onEnd()}}
+  if(window.PointerEvent){
+    cv.addEventListener('pointerdown',function(e){if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;if(cur!==null)return;cur=e.pointerId;try{cv.setPointerCapture(cur)}catch(_){}start(pt(e.clientX,e.clientY));e.preventDefault()});
+    cv.addEventListener('pointermove',function(e){if(e.pointerId!==cur||!last)return;var evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(var i=0;i<evs.length;i++)move(pt(evs[i].clientX,evs[i].clientY));e.preventDefault()});
+    var up=function(e){if(e.pointerId===cur)end()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  }else{
+    var find=function(list){for(var i=0;i<list.length;i++)if(list[i].identifier===cur)return list[i];return null};
+    cv.addEventListener('touchstart',function(e){e.preventDefault();var t=e.changedTouches[0];if(t.touchType==='stylus')penSeen=true;if(penSeen&&t.touchType&&t.touchType!=='stylus')return;if(cur!==null)return;cur=t.identifier;start(pt(t.clientX,t.clientY))},false);
+    cv.addEventListener('touchmove',function(e){e.preventDefault();var t=find(e.changedTouches);if(t&&last)move(pt(t.clientX,t.clientY))},false);
+    var tend=function(e){if(find(e.changedTouches))end()};cv.addEventListener('touchend',tend,false);cv.addEventListener('touchcancel',tend,false);
+    var md=false;cv.addEventListener('mousedown',function(e){md=true;cur=-1;start(pt(e.clientX,e.clientY))});
+    window.addEventListener('mousemove',function(e){if(md&&last)move(pt(e.clientX,e.clientY))});
+    window.addEventListener('mouseup',function(){if(md){md=false;end()}});
+  }
+}
+bindDraw(ink,W,H,function(p){snap();setStyle();ix.beginPath();ix.arc(p[0],p[1],ix.lineWidth/2,0,Math.PI*2);ix.fill()},
+  function(a,b,m,mid){ix.beginPath();ix.moveTo(mid[0],mid[1]);ix.quadraticCurveTo(a[0],a[1],m[0],m[1]);ix.stroke()},function(){save()});
+
+/* どうぐ */
+var h='',i;for(i=0;i<COLORS.length;i++)h+='<button class="sw" data-i="'+i+'" style="background:'+COLORS[i]+'" aria-label="いろ '+(i+1)+'" aria-pressed="'+(i===0)+'"></button>';
+$('#sws').innerHTML=h;
+function sync(){$('#thin').setAttribute('aria-pressed',!erase&&width===6);$('#thick').setAttribute('aria-pressed',!erase&&width===14);$('#eraser').setAttribute('aria-pressed',erase)}
+each($('#sws').querySelectorAll('.sw'),function(b){b.onclick=function(){color=COLORS[+b.getAttribute('data-i')];erase=false;each($('#sws').querySelectorAll('.sw'),function(x){x.setAttribute('aria-pressed',x===b)});sync()}});
+$('#thin').onclick=function(){width=6;erase=false;sync()};
+$('#thick').onclick=function(){width=14;erase=false;sync()};
+$('#eraser').onclick=function(){erase=true;sync()};
+$('#undo').onclick=function(){var d=undo.pop();if(!d)return;try{redo.push(ix.getImageData(0,0,ink.width,ink.height))}catch(e){}ix.putImageData(d,0,0);save()};
+$('#redo').onclick=function(){var d=redo.pop();if(!d)return;try{undo.push(ix.getImageData(0,0,ink.width,ink.height))}catch(e){}ix.putImageData(d,0,0);save()};
+h='';for(i=0;i<SIZES.length;i++)h+='<button data-c="'+SIZES[i][1]+'" aria-pressed="false">'+SIZES[i][0]+'</button>';
+$('#sizes').innerHTML=h;
+function syncSize(){each($('#sizes').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-c')===S.cols)})}
+each($('#sizes').querySelectorAll('button'),function(b){b.onclick=function(){S.cols=+b.getAttribute('data-c');syncSize();buildSeq();drawBg();syncMoji();save()}});
+function syncPhoto(){var n=S.photos.length,h='',i;$('#pcount').textContent=n+' / '+MAXP+' まい';$('#addPhoto').style.display=n>=MAXP?'none':'';
+  for(i=0;i<n;i++)h+='<span class="th"><img src="'+S.photos[i]+'" alt="しゃしん '+(i+1)+'"><button data-i="'+i+'" aria-label="しゃしん '+(i+1)+' を はずす">×</button></span>';
+  $('#thumbs').innerHTML=h;each($('#thumbs').querySelectorAll('button'),function(b){b.onclick=function(){S.photos.splice(+b.getAttribute('data-i'),1);loadImgs(function(){drawBg();save();syncPhoto()})}})}
+function loadImgs(cb){imgs=[];var left=S.photos.length;if(!left)return cb();S.photos.forEach(function(src,k){var im=new Image();im.onload=function(){imgs[k]=im;if(--left===0)cb()};im.onerror=function(){if(--left===0)cb()};im.src=src})}
+$('#photo').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f||S.photos.length>=MAXP)return;var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    try{S.photos.push(c.toDataURL('image/jpeg',.82))}catch(x){}loadImgs(function(){drawBg();save();syncPhoto()});try{e.target.value=''}catch(x){}};im.src=rd.result};
+  rd.readAsDataURL(f)};
+function twice(id,label,fn){var b=$(id),t=null;b.onclick=function(){if(!b.getAttribute('data-sure')){b.setAttribute('data-sure','1');b.textContent='もういちど おすと けします';clearTimeout(t);t=setTimeout(function(){b.removeAttribute('data-sure');b.textContent=label},3000);return}clearTimeout(t);b.removeAttribute('data-sure');b.textContent=label;fn()}}
+twice('#wipe','てがきを けす',function(){snap();ix.clearRect(0,0,W,H);save()});
+twice('#newp','あたらしい かみ',function(){snap();ix.clearRect(0,0,W,H);S.photos=[];imgs=[];S.title='';S.body='';S.glyphs={};gimgs={};$('#tTitle').value='';$('#tBody').value='';buildSeq();syncPhoto();syncMoji();drawBg();save()});
+
+/* はっぴょう */
+$('#show').onclick=function(){document.body.className+=' show';$('#exit').hidden=false;layout();drawBg();var el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;try{if(req){var r=req.call(el);if(r&&r.catch)r.catch(function(){})}}catch(e){}};
+$('#exit').onclick=function(){document.body.className=document.body.className.replace(/\s*show/g,'');$('#exit').hidden=true;layout();drawBg();try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
+
+/* はじめ */
+layout();buildSeq();drawBg();syncMoji();syncPhoto();
+dbOpen(function(){dbGet(function(d){if(d){if(d.cols)S.cols=d.cols;S.photos=d.photos||(d.photo?[d.photo]:[]);S.ink=d.ink||'';S.title=d.title||'';S.body=d.body||'';S.glyphs=d.glyphs||{};S.ghost=!!d.ghost}
+  $('#tTitle').value=S.title;$('#tBody').value=S.body;$('#tGhost').checked=S.ghost;
+  loadImgs(function(){syncSize();syncPhoto();buildSeq();drawBg();syncMoji();layout();
+    try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawBg)}catch(e){}
+    if(S.ink){var im=new Image();im.onload=function(){ix.save();ix.setTransform(1,0,0,1,0,0);ix.globalCompositeOperation='source-over';ix.drawImage(im,0,0,ink.width,ink.height);ix.restore()};im.src=S.ink}})})});
+})();
+</script>
+</body>
+</html>
