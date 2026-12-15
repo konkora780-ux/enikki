@@ -296,7 +296,14 @@ $('#allOut').onclick=function(){S.glyphs={};gimgs={};drawBg();syncMoji();save()}
 document.body.appendChild($('#teach'));
 $('#teachB').onclick=function(){$('#teach').hidden=false;try{$('#tTitle').focus()}catch(e){}};
 $('#tClose').onclick=function(){try{document.activeElement.blur()}catch(e){}$('#teach').hidden=true;onText();layout()};
-function onText(){S.title=$('#tTitle').value;S.body=$('#tBody').value;buildSeq();drawBg();syncMoji();save()}
+/* ぶんを なおしても、かわらない ところの てがきの もじは そのまま のこす */
+function onText(){var old=SEQ.map(function(x){return x.ch});S.title=$('#tTitle').value;S.body=$('#tBody').value;buildSeq();
+  var nw=SEQ.map(function(x){return x.ch}),p=0,q=0,G2={},i;
+  while(p<old.length&&p<nw.length&&old[p]===nw[p])p++;
+  while(q<old.length-p&&q<nw.length-p&&old[old.length-1-q]===nw[nw.length-1-q])q++;
+  for(i=0;i<p;i++)if(S.glyphs[i])G2[i]=S.glyphs[i];
+  for(i=0;i<q;i++){var o=old.length-1-i,n=nw.length-1-i;if(S.glyphs[o])G2[n]=S.glyphs[o]}
+  S.glyphs=G2;gimgs={};drawBg();syncMoji();save()}
 $('#tTitle').oninput=onText;$('#tBody').oninput=onText;
 $('#tTitle').onchange=onText;$('#tBody').onchange=onText;
 $('#tGhost').onchange=function(){S.ghost=this.checked;drawBg();save()};
