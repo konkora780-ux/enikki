@@ -72,6 +72,11 @@ td button{min-height:40px;padding:6px 10px;font-size:15px}
 .stamps{display:flex;gap:8px;flex-wrap:wrap}
 .stamps button{background:#fff7d6;color:#5a4300;border:2px solid #e9c94b}
 .hide{display:none}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border-radius:12px;background:#111}
+.car>div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;min-height:260px;max-height:70vh}
+.car img,.car video{max-width:100%;max-height:70vh;display:block;cursor:zoom-in;background:#fff}
+.car span{color:#fff}
+.carnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
 @media print{header,.noprint{display:none}}
 @media(prefers-reduced-motion:no-preference){.party svg{animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.1)}100%{transform:scale(1)}}}
 </style>
@@ -162,7 +167,7 @@ function openTask(id){
   app.innerHTML = '<p><button class="ghost" id="bk">← しゅくだいの いちらん</button></p>'
     +'<div class="card" style="border-color:'+color(t.subject)+'"><span class="tag" style="background:'+color(t.subject)+'">'+esc(t.subject||'')+'</span><h2 style="margin:6px 0;font-size:26px">'+esc(t.title)+'</h2><p style="white-space:pre-wrap;font-size:19px">'+esc(t.body)+'</p>'+(t.due?'<p class="note">しめきり：'+esc(jd(t.due))+'</p>':'')+'</div>'
     +(mine.length?'<div class="card" style="background:var(--okbg)"><b style="color:var(--ok)">✓ '+mine.length+'かい だしました</b>'+mine.map(m=>'<div class="note">'+esc(m.at)+'　しゃしん '+m.files.length+'まい'+(m.comment?'「'+esc(m.comment)+'」':'')+'</div>'+(m.feedback?'<div class="fb">先生から：'+esc(m.feedback)+'</div>':'')).join('')+'<p class="note">もういちど だすことも できます。</p></div>':'')
-    +'<h2>① しゃしんを とる</h2><label class="cam"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>しゃしんを とる・えらぶ<input type="file" id="file" accept="image/*" multiple></label><div class="thumbs" id="thumbs"></div>'
+    +'<h2>① しゃしんを とる</h2><label class="cam"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>しゃしんを とる・えらぶ<input type="file" id="file" accept="image/*,video/*" multiple></label><div class="thumbs" id="thumbs"></div>'
     +'<h2>② ひとこと（なくても いいよ）</h2><textarea id="cmt" rows="3" placeholder="がんばったこと、わからなかったこと など"></textarea>'
     +'<div id="err"></div><p><button class="big acc" id="send">③ ていしゅつする</button></p>';
   $('#bk').onclick=home;
@@ -171,12 +176,13 @@ function openTask(id){
 }
 
 function thumbs(){
-  $('#thumbs').innerHTML = S.files.map((f,i)=>'<div><img src="data:'+f.type+';base64,'+f.data+'" alt="しゃしん'+(i+1)+'"><button data-x="'+i+'" aria-label="けす">×</button></div>').join('');
+  $('#thumbs').innerHTML = S.files.map((f,i)=>'<div>'+(f.video?'<div class="card" style="width:110px;height:110px;margin:0;display:grid;place-items:center;font-weight:700">どうが</div>':'<img src="data:'+f.type+';base64,'+f.data+'" alt="しゃしん'+(i+1)+'">')+'<button data-x="'+i+'" aria-label="けす">×</button></div>').join('');
   app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ S.files.splice(+b.dataset.x,1); thumbs(); });
 }
 
 /* 写真は長い辺 1600px の JPEG に縮めて送る（通信量と待ち時間を減らすため） */
 function prep(file){
+  if ((file.type||'').startsWith('video/') || /\.(mov|mp4|m4v)$/i.test(file.name)) return Promise.resolve({name:file.name,type:file.type||'video/mp4',video:file});
   return new Promise(ok=>{
     const rd = new FileReader();
     rd.onload=()=>{ const img=new Image(); img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height); ok({name:file.name.replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]}); }; img.onerror=()=>ok({name:file.name,type:file.type||'image/jpeg',data:rd.result.split(',')[1]}); img.src=rd.result; };
@@ -187,11 +193,14 @@ function prep(file){
 async function send(t){
   const cmt = $('#cmt').value.trim();
   if (!S.files.length && !cmt) { $('#err').innerHTML='<div class="msg">しゃしんか ひとことを いれてね</div>'; return; }
+  if (S.files.some(f=>f.video && f.video.size>50*1024*1024)) { $('#err').innerHTML='<div class="msg">ながすぎる どうがが あるよ。10びょうくらいの どうがに してね。</div>'; return; }
   const b=$('#send'); b.disabled=true;
   try {
     b.textContent='おくっています…';
     const sub = await rpc('submit',{pin:S.pin, task:t.id, comment:cmt});
-    for (let i=0;i<S.files.length;i++){ b.textContent='しゃしんを おくっています（'+(i+1)+'/'+S.files.length+'）'; const f=S.files[i]; await rpc('add_photo',{pin:S.pin, sub, name:f.name, type:f.type, data:f.data}); }
+    for (let i=0;i<S.files.length;i++){ b.textContent='しゃしんを おくっています（'+(i+1)+'/'+S.files.length+'）'; const f=S.files[i], n=String(i+1).padStart(2,'0');
+      if (f.video) { const ext=/quicktime/.test(f.type)||/\.mov$/i.test(f.name)?'mov':'mp4'; const r=await fetch(SB_URL+'/storage/v1/object/hw-media/'+sub+'/'+n+'.'+ext,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':f.type},body:f.video}); if(!r.ok) throw new Error('どうがを おくれませんでした（'+r.status+'）'); }
+      else await rpc('add_photo',{pin:S.pin, sub, name:n+'_'+f.name, type:f.type, data:f.data}); }
     const r = await rpc('student_home',{pin:S.pin}); S.tasks=r.tasks; S.subs=r.subs;
     app.innerHTML='<div class="party"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#178a52"/><path d="M28 52l15 15 30-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>ていしゅつ できたよ！</h2><p style="font-size:20px">「'+esc(t.title)+'」を だしました。<br>よく がんばったね。</p><p><button class="big" id="hm">しゅくだいの いちらんへ</button></p></div>';
     $('#hm').onclick=home;
@@ -250,16 +259,31 @@ function subModal(id){
   const all=d.subs.filter(x=>x.taskId===m.taskId&&x.studentId===m.studentId);
   const stamps=['よくできました','がんばったね','すばらしい！','ていねいに できたね','もういちど やってみよう'];
   $('#modal').innerHTML='<div class="modal"><div class="card"><div class="row"><h2 class="sp" style="margin:0">'+esc(m.name)+'</h2><button class="ghost" id="mx">とじる</button></div><p class="note">'+esc(t?t.title:'')+'</p>'
-   +all.map(x=>'<div class="card"><div class="note">'+esc(x.at)+'</div>'+(x.comment?'<p>「'+esc(x.comment)+'」</p>':'')+'<div class="thumbs">'+x.files.map(f=>'<a data-ph="'+esc(f.id)+'" href="#" aria-label="しゃしんを おおきく みる"><span class="note">よみこみ中…</span></a>').join(' ')+'</div>'+(x.feedback?'<div class="fb">返事：'+esc(x.feedback)+'</div>':'')+'</div>').join('')
+   +all.map((x,xi)=>'<div class="card"><div class="note">'+esc(x.at)+'　'+x.files.length+'こ</div>'+(x.comment?'<p>「'+esc(x.comment)+'」</p>':'')+(x.files.length?'<div class="car" id="car'+xi+'">'+x.files.map(f=>'<div data-f="'+esc(f.id)+'" data-k="'+esc(f.kind||'photo')+'"><span>よみこみ中…</span></div>').join('')+'</div>'+(x.files.length>1?'<div class="carnav"><button class="ghost" data-cp="'+xi+'" aria-label="まえ">‹</button><span class="note" id="cn'+xi+'">1 / '+x.files.length+'</span><button class="ghost" data-cn="'+xi+'" aria-label="つぎ">›</button></div>':''):'')+(x.feedback?'<div class="fb">返事：'+esc(x.feedback)+'</div>':'')+'</div>').join('')
    +'<label>スタンプで返事（最新の提出に付きます）</label><div class="stamps">'+stamps.map(s=>'<button data-st="'+s+'">'+s+'</button>').join('')+'</div><label for="fbt">自由に書く</label><div class="row"><input id="fbt" class="sp" value="'+esc(m.feedback)+'"><button id="fbs">送る</button></div></div></div>';
   const close=()=>{ $('#modal').innerHTML=''; };
   $('#mx').onclick=close;
   const put=async v=>{ await tcall('set_feedback',{sub:id,text:v}); close(); tStatus(); };
   $('#modal').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>put(b.dataset.st));
   $('#fbs').onclick=()=>put($('#fbt').value.trim());
-  $('#modal').querySelectorAll('[data-ph]').forEach(async a=>{
-    try { const p=await rpc('get_photo',{pass:T.pass,id:a.dataset.ph}); const src='data:'+p.type+';base64,'+p.data; a.innerHTML='<img src="'+src+'" alt="">'; a.onclick=ev=>{ ev.preventDefault(); bigPhoto(src); }; }
-    catch(e){ a.textContent='（よみこめませんでした）'; }
+  $('#modal').querySelectorAll('.car').forEach(c=>{
+    const n=$('#cn'+c.id.slice(3)); const len=c.children.length;
+    const at=()=>Math.round(c.scrollLeft/Math.max(1,c.clientWidth));
+    c.addEventListener('scroll',()=>{ if(n) n.textContent=(at()+1)+' / '+len; c.querySelectorAll('video').forEach(v=>{ try{v.pause()}catch(e){} }); },{passive:true});
+    const go=d=>{ const k=Math.max(0,Math.min(len-1,at()+d)); c.children[k].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'}); };
+    const pb=$('[data-cp="'+c.id.slice(3)+'"]'), nb=$('[data-cn="'+c.id.slice(3)+'"]'); if(pb) pb.onclick=()=>go(-1); if(nb) nb.onclick=()=>go(1);
+  });
+  $('#modal').querySelectorAll('[data-f]').forEach(async a=>{
+    try {
+      if (a.dataset.k==='video') {
+        const r=await fetch(SB_URL+'/storage/v1/object/authenticated/hw-media/'+a.dataset.f.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:SB_KEY,'x-hw-pass':T.pass}});
+        if(!r.ok) throw new Error();
+        const u=URL.createObjectURL(await r.blob()); const v=document.createElement('video'); v.src=u; v.controls=true; v.playsInline=true; v.preload='metadata'; a.replaceChildren(v);
+      } else {
+        const p=await rpc('get_photo',{pass:T.pass,id:a.dataset.f}); const src='data:'+p.type+';base64,'+p.data;
+        const im=document.createElement('img'); im.src=src; im.alt=''; im.onclick=()=>bigPhoto(src); a.replaceChildren(im);
+      }
+    } catch(e){ a.innerHTML='<span>（よみこめませんでした）</span>'; }
   });
 }
 
